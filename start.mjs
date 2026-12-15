@@ -51,7 +51,7 @@ async function run(cmd) {
     });
 }
 async function npmRun(cmd) {
-    return new run(`npm run ${cmd}`);
+    return run(`npm run ${cmd}`);
 }
 
 // ============================================================================
