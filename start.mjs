@@ -1,6 +1,6 @@
 import { execSync, spawn, spawnSync } from "node:child_process";
 import dayjs from "dayjs";
-import { select, Separator } from "@inquirer/prompts";
+import { select, Separator } from "@inquirer/i18n/zh";
 import { startVitest } from "vitest/node";
 import chalk from "chalk";
 
@@ -26,9 +26,9 @@ function logError(t, error) {
     );
     if (error.cause) console.log(chalk.gray.italic(`   ${error.cause}`));
 }
-async function npmRun(cmd) {
+async function run(cmd) {
     return new Promise((resolve, reject) => {
-        const child = spawn(`npm run ${cmd}`, {
+        const child = spawn(cmd, {
             stdio: "inherit",
             shell: true,
         });
@@ -50,10 +50,17 @@ async function npmRun(cmd) {
         return child;
     });
 }
+async function npmRun(cmd) {
+    return new run(`npm run ${cmd}`);
+}
 
 // ============================================================================
 
 async function main() {
+    console.log("Updating local repository...");
+    await run("git pull");
+    console.log("");
+
     const answer = await select({
         message: "请选择一个任务",
         pageSize: 20,
