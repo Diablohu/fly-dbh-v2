@@ -157,7 +157,7 @@ export const navLinks = [
     {
         key: "videos",
         route: getVideoListPageLink(),
-        name: import.meta.env.DEV ? "视频" : "模拟飞行视频",
+        name: "视频",
         icon: "",
         extraChecks: [/^\/watch\//],
     },
@@ -173,7 +173,7 @@ export const navLinks = [
     {
         key: "challenges",
         route: routeBase.challenges,
-        name: import.meta.env.DEV ? "挑战" : "着陆挑战",
+        name: "挑战",
         icon: "",
     },
     // import.meta.env.DEV
