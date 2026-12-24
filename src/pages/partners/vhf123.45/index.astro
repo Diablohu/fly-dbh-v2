@@ -54,7 +54,7 @@ const cards: ComponentProps<typeof Card>[] = [
     {
         title: "专业带飞",
         description: `由专业教员带飞，提供专业的飞行指导和培训，帮助你快速掌握飞行技能。`,
-        remarks: ["带飞服务需提前预约"],
+        remarks: ["带飞服务需预约，且可能会收取额外费用"],
         sanityImageFilename:
             "de07a5b6c3ef0b7d1278b0f1185be6d045c84d59-2856x2160.png",
     },
@@ -102,7 +102,9 @@ const linkReserve = "https://www.wjx.top/vm/OYpDHv8.aspx";
 
     <Block class="page-variables article">
         <section class="cards">
-            {cards.map((card) => <Card {...card} />)}
+            {cards.map((card) => (
+                <Card {...card} />
+            ))}
         </section>
     </Block>
 
@@ -115,7 +117,8 @@ const linkReserve = "https://www.wjx.top/vm/OYpDHv8.aspx";
                     width: 1280,
                     quality: 40,
                 })}`,
-            }}></span>
+            }}
+        ></span>
 
         <section class="infos">
             <Block wrapperClass="infos-wrapper">
@@ -124,20 +127,25 @@ const linkReserve = "https://www.wjx.top/vm/OYpDHv8.aspx";
                     <dd>球幕屏：RMB ￥1000 / 小时</dd>
                     <dd>三连屏：RMB ￥800 / 小时</dd>
                     <dd class="remark">仅为屏幕区别，模拟机软硬件一致</dd>
-                    <dd class="remark">运行 ProSim A320 CEO @ 微软模拟飞行2024</dd>
+                    <dd class="remark">
+                        运行 ProSim A320 CEO @ 微软模拟飞行2024
+                    </dd>
+                    <dd class="remark">
+                        若预约带飞教员，可能会收取额外￥200 / 小时的费用
+                    </dd>
                 </dl>
                 <dl>
                     <dt>地址</dt>
                     <dd>伟鑫科技</dd>
-                    <dd>
-                        {address}
-                    </dd>
+                    <dd>{address}</dd>
                     <dd>
                         <CopyButton
                             className="copy-button"
                             copyText={address}
-                            client:idle>复制地址</CopyButton
+                            client:idle
                         >
+                            复制地址
+                        </CopyButton>
                     </dd>
                 </dl>
             </Block>
@@ -152,6 +160,12 @@ const linkReserve = "https://www.wjx.top/vm/OYpDHv8.aspx";
             >
                 立即预约体验
             </TagButton>
+            <p class="disclaimer">
+                FLY-DBH 与伟鑫科技为合作伙伴关系。
+                <br />
+                通过本页面预约模拟机，FLY-DBH
+                将获得一定比例的佣金，用于支持网站的运营和维护。
+            </p>
             <!-- <script
                 type="text/javascript"
                 src="https://www.wjx.top/handler/jqemed.ashx?activity=OYpDHv8&width=795&source=iframe&tm=1"
@@ -257,7 +271,7 @@ const linkReserve = "https://www.wjx.top/vm/OYpDHv8.aspx";
                         margin: 0;
                         width: 50%;
                         vertical-align: top;
-                        padding: 0 1em;
+                        padding: 0 1.16667em;
                         user-select: text;
                         dt {
                             .title-styles();
@@ -275,6 +289,19 @@ const linkReserve = "https://www.wjx.top/vm/OYpDHv8.aspx";
                             color: var(--text-color-primary);
                             &.remark {
                                 color: var(--text-color-secondary);
+                                padding-left: 1em;
+                                position: relative;
+                                &::before {
+                                    content: "* ";
+                                    position: absolute;
+                                    left: 0;
+                                    width: 1em;
+                                    text-align: center;
+                                    padding-top: 0.05em;
+                                }
+                                & + .remark {
+                                    margin-top: 0.25em;
+                                }
                             }
                         }
                         // .screen-md-below({
@@ -297,6 +324,13 @@ const linkReserve = "https://www.wjx.top/vm/OYpDHv8.aspx";
                     font-size: 1.33333em;
                     border-radius: 100em;
                     padding: 0.3333em 1.6667em;
+                }
+                .disclaimer {
+                    position: relative;
+                    z-index: 2;
+                    margin-top: 3em;
+                    margin-bottom: -7em;
+                    font-size: smaller;
                 }
             }
         }
