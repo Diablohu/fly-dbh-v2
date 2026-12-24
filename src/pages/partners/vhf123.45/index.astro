@@ -89,6 +89,11 @@ const linkReserve = "https://www.wjx.top/vm/OYpDHv8.aspx";
     <HeroBanner
         class="banner"
         sanityImageFilename="def7240d06fe76f40b3df3e572e5e733dd6256b8-2278x1280.jpg"
+        video={{
+            slug: "hands-on-vhf12345-a320-simulator",
+            cover: "c6c90bdeefd1ca34a828b6a6a37aa371ad068f8a-1422x800.jpg",
+            title: "现场体验视频",
+        }}
     >
         <span class="vhf">VHF</span>
         <span class="numeral">123.45</span>
@@ -160,12 +165,14 @@ const linkReserve = "https://www.wjx.top/vm/OYpDHv8.aspx";
             >
                 立即预约体验
             </TagButton>
-            <p class="disclaimer">
-                FLY-DBH 与伟鑫科技为合作伙伴关系。
-                <br />
-                通过本页面预约模拟机，FLY-DBH
-                将获得一定比例的佣金，用于支持网站的运营和维护。
-            </p>
+            <Block>
+                <p class="disclaimer">
+                    FLY-DBH 与伟鑫科技为合作伙伴关系。
+                    <br />
+                    通过本页面预约模拟机，FLY-DBH
+                    将获得一定比例的佣金，用于支持网站的运营和维护。
+                </p>
+            </Block>
             <!-- <script
                 type="text/javascript"
                 src="https://www.wjx.top/handler/jqemed.ashx?activity=OYpDHv8&width=795&source=iframe&tm=1"
@@ -179,6 +186,7 @@ const linkReserve = "https://www.wjx.top/vm/OYpDHv8.aspx";
 
     .page-variables {
         --card-grid-item-min-width: 350px;
+        --footer-info-item-min-width: var(--card-grid-item-min-width);
 
         .screen-xl-above({
             --card-grid-item-min-width: 30%;
@@ -186,6 +194,11 @@ const linkReserve = "https://www.wjx.top/vm/OYpDHv8.aspx";
 
         .screen-lg-below({
             --card-grid-item-min-width: 310px;
+            --footer-info-item-min-width: calc(var(--card-grid-item-min-width) * 1.25);
+        });
+
+        .screen-sm({
+            --footer-info-item-min-width: var(--card-grid-item-min-width);
         });
     }
 
@@ -267,7 +280,7 @@ const linkReserve = "https://www.wjx.top/vm/OYpDHv8.aspx";
                     gap: 4em 1.5em;
                     dl {
                         display: block;
-                        flex: var(--card-grid-item-min-width) 1 0;
+                        flex: var(--footer-info-item-min-width) 1 0;
                         margin: 0;
                         width: 50%;
                         vertical-align: top;
@@ -319,11 +332,16 @@ const linkReserve = "https://www.wjx.top/vm/OYpDHv8.aspx";
                 text-align: center;
                 padding: 3em 0 10em 0;
                 .button {
+                    --tag-background-color: var(
+                        --global-header-background-color
+                    );
                     position: relative;
                     z-index: 2;
                     font-size: 1.33333em;
                     border-radius: 100em;
                     padding: 0.3333em 1.6667em;
+                    box-shadow: var(--overlay-box-shadow);
+                    // backdrop-filter: var(--backdrop-filter-glass);
                 }
                 .disclaimer {
                     position: relative;

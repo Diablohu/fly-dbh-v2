@@ -1,6 +1,12 @@
 ---
+import { getVideoPageLink } from "@/global";
 import getSanityImageUrl from "@/utils/get-sanity-image-url";
 import Block from "@/components/block.astro";
+
+import PlayButtonSVG from "@/assets/svg-symbols/common/play3.svg";
+
+const videoLinkCoverWidthBase = 300;
+const videoLinkCoverQuality = 60;
 
 type Props = {
     sanityImageFilename: string;
@@ -17,25 +23,87 @@ type Props = {
     };
 } & astroHTML.JSX.DefinedIntrinsicElements["section"];
 
-const { class: className, ...props } = Astro.props;
+const { class: className, video, ...props } = Astro.props;
 ---
 
-<section class:list={["hero-banner", className]} {...props}>
+<section
+    class:list={[
+        "hero-banner",
+        className,
+        {
+            "mod-has-video": video !== undefined,
+        },
+    ]}
+    {...props}
+>
     <section class="content">
         <!-- TODO: Banner图改为视频 -->
         <Block class="wrapper">
             <section class="title">
-                <h2>
-                    <slot />
-                </h2>
-                <h3>
-                    <slot name="subtitle" />
-                </h3>
-                <p class="slogan">
-                    <slot name="slogan" />
-                </p>
+                <span class="texts">
+                    <h2>
+                        <slot />
+                    </h2>
+                    <h3>
+                        <slot name="subtitle" />
+                    </h3>
+                    <p class="slogan">
+                        <slot name="slogan" />
+                    </p>
+                </span>
+                {video && (
+                    <a
+                        class="video-link"
+                        href={getVideoPageLink(
+                            "slug" in video ? video.slug : video.id,
+                        )}
+                    >
+                        <span class="box">
+                            <picture class="cover">
+                                <source
+                                    srcset={[
+                                        getSanityImageUrl(video.cover, {
+                                            fm: "webp",
+                                            w: videoLinkCoverWidthBase,
+                                            q: videoLinkCoverQuality,
+                                        }),
+                                        `${getSanityImageUrl(video.cover, {
+                                            fm: "webp",
+                                            w: videoLinkCoverWidthBase * 1.25,
+                                            q: videoLinkCoverQuality,
+                                        })} 1.25x`,
+                                        `${getSanityImageUrl(video.cover, {
+                                            fm: "webp",
+                                            w: videoLinkCoverWidthBase * 1.5,
+                                            q: videoLinkCoverQuality,
+                                        })} 1.5x`,
+                                        `${getSanityImageUrl(video.cover, {
+                                            fm: "webp",
+                                            w: videoLinkCoverWidthBase * 1.75,
+                                            q: videoLinkCoverQuality,
+                                        })} 1.75x`,
+                                    ].join(", ")}
+                                    type="image/webp"
+                                />
+                                <img
+                                    src={getSanityImageUrl(video.cover, {
+                                        fm: "webp",
+                                        w: videoLinkCoverWidthBase,
+                                        q: videoLinkCoverQuality,
+                                    })}
+                                    alt={video.title}
+                                    loading="lazy"
+                                    fetchpriority="high"
+                                />
+                            </picture>
+                            <span>
+                                <PlayButtonSVG class="icon" />
+                                {video.title}
+                            </span>
+                        </span>
+                    </a>
+                )}
             </section>
-            <!-- TODO: VIDEO -->
         </Block>
         <!-- <img
         class="cover"
@@ -69,6 +137,13 @@ const { class: className, ...props } = Astro.props;
     @import "@/utils/mixins.less";
 
     section.hero-banner {
+        --hero-banner-expanded-height-video-link: 0px;
+        --video-link-position: relative;
+        --video-link-right: 0px;
+        --video-link-width: 20.5em;
+        --video-link-box-margin-left: 0px;
+        --video-link-box-aspect-ratio-percentage: percentage((10 / 16));
+
         &,
         & > .content,
         & > .cover {
@@ -81,7 +156,10 @@ const { class: className, ...props } = Astro.props;
         position: static;
         padding-top: var(--global-header-height);
         margin-top: calc(var(--global-header-height) * -1);
-        margin-bottom: calc(var(--hero-banner-expanded-height) * -1 + 3em);
+        margin-bottom: calc(
+            var(--hero-banner-expanded-height) * -1 + 3em +
+                var(--hero-banner-expanded-height-video-link)
+        );
 
         & > .content,
         & > .cover {
@@ -99,6 +177,19 @@ const { class: className, ...props } = Astro.props;
                 color: var(--dark-text-color-primary);
                 // font-weight: 900;
                 padding-bottom: 1em;
+                .title {
+                    position: relative;
+                    display: flex;
+                    flex-flow: row nowrap;
+                    align-items: flex-end;
+                    gap: 0.5em;
+                    & > .texts {
+                        flex: 1 1 auto;
+                    }
+                    & > .video-link {
+                        flex: 0 0 auto;
+                    }
+                }
                 h2 {
                     color: inherit;
                     font-size: var(--hero-banner-font-size);
@@ -155,6 +246,91 @@ const { class: className, ...props } = Astro.props;
                 //         backdrop-filter: blur(var(--backdrop-filter-blur-value));
                 //     }
                 // }
+                .video-link {
+                    --mask-color: var(--dark-theme-color-p-20);
+                    --cover-scale: 1;
+                    display: block;
+                    position: var(--video-link-position);
+                    bottom: calc(
+                        var(--hero-banner-expanded-height-video-link) * -1
+                    );
+                    right: var(--video-link-right);
+                    width: var(--video-link-width);
+
+                    .pointer-hover({
+                        --mask-color: transparent;
+                        --cover-scale: 1.05;
+                    });
+                    & > .box {
+                        position: relative;
+                        display: block;
+                        width: 100%;
+                        height: 0;
+                        padding-bottom: var(
+                            --video-link-box-aspect-ratio-percentage
+                        );
+                        border-radius: 0.6667em;
+                        box-shadow: var(--overlay-box-shadow);
+                        overflow: hidden;
+                        background: #000;
+                        margin-left: var(--video-link-box-margin-left);
+                        &::before,
+                        img,
+                        & > span,
+                        & > .play {
+                            position: absolute;
+                            color: var(--dark-text-color-primary);
+                        }
+                        &::before {
+                            content: "";
+                            top: 0;
+                            bottom: 0;
+                            left: 0;
+                            right: 0;
+                            z-index: 50;
+                            box-shadow: inset 0 0 1em 0.5em
+                                var(--dark-theme-color-p-80);
+                            border: 1px solid var(--light-theme-color-p-20);
+                            border-radius: inherit;
+                            background: var(--mask-color);
+                            transition: background-color
+                                var(--base-transition-duration) ease-in-out;
+                        }
+                        img {
+                            width: 100%;
+                            height: 100%;
+                            object-fit: cover;
+                            border-radius: inherit;
+                            // opacity: 0.75;
+                            transition: transform
+                                var(--base-transition-duration) ease-in-out;
+                            transform: scale(var(--cover-scale));
+                        }
+                        & > span {
+                            z-index: 100;
+                            bottom: 0;
+                            left: 0;
+                            width: 100%;
+                            padding: 0.75em 1em;
+                            text-align: left;
+                            .icon {
+                                display: inline-block;
+                                width: 1.5em;
+                                height: 1.5em;
+                                margin-right: 0.5em;
+                                vertical-align: text-bottom;
+                            }
+                        }
+                        & > .play {
+                            z-index: 100;
+                            width: 20%;
+                            left: 50%;
+                            top: 50%;
+                            margin-left: -10%;
+                            margin-top: calc(-10% - 0.5em);
+                        }
+                    }
+                }
             }
         }
 
@@ -210,5 +386,15 @@ const { class: className, ...props } = Astro.props;
                 }
             }
         }
+
+        .screen-md-below({
+            &.mod-has-video {
+                --hero-banner-expanded-height-video-link: 14em;
+                --video-link-position: absolute;
+                --video-link-right: 50%;
+                --video-link-box-margin-left: calc(var(--video-link-width) * 0.5);
+                --video-link-box-aspect-ratio-percentage: percentage((9 / 16));
+            }
+        });
     }
 </style>
