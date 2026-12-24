@@ -25,7 +25,7 @@ export const exampleAircrafts: Record<ChallengeListCatalogType, string[]> = {
     "luxury-private": ["钻石 DA-42", "西瑞 VisionJet"],
     "small-commercial": ["皮拉图斯 PC-12", "索卡达 TBM"],
     "medium-commercial": ["ATR", "冲8"],
-    "business-jets": ["塞斯纳奖状", "庞巴迪挑战者"],
+    "business-jets": ["塞斯纳奖状", "庞巴迪环球"],
     "large-narrow-body": ["空客 A320", "波音 737"],
     "large-wide-body": ["空客 A350", "波音 777"],
 };
