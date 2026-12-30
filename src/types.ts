@@ -74,7 +74,7 @@ export type AerodromeItemType = {
 //
 // ============================================================================
 //
-// #region 视频
+// #region 视频 & 文章
 
 export type VideoListPageTypeAircraftFamily = "aircraftFamily";
 export type VideoListPageTypeAircraftOnboardDevice = "aircraftOnboardDevice";
@@ -168,6 +168,30 @@ export type VideoItemType = {
         start: string;
         end: string;
     }[];
+};
+
+export type ArticleItemType = Pick<
+    VideoItemType,
+    | "_id"
+    | "_updatedAt"
+    | "slug"
+    | "title"
+    | "release"
+    | "cover"
+    | "cover_dimensions"
+    | "sources"
+    | "updates"
+    | "tags"
+    | "aircraft_families"
+    | "aircraft_onboard_devices"
+    | "aerodromes"
+    | "developers"
+    | "games"
+    | "game_updates"
+    | "events"
+> & {
+    summary: string;
+    body: string;
 };
 
 // #endregion

@@ -1,5 +1,6 @@
 import { z } from "astro/zod";
 import { defineAction, ActionError } from "astro:actions";
+import type { SanityDocument } from "@sanity/client";
 import { fetch } from "@/services/sanity";
 import { resolveAssetPath } from "@/services/sanity-helpers";
 import { type VideoItemType } from "@/types";
@@ -11,7 +12,41 @@ import getGroqFilterVideo from "@/utils/groq/get-filter-video";
 
 import { orderList } from "./challenge";
 
-const fetchProjections = `{
+// ============================================================================
+
+export function transformResponseArray<
+    T extends Pick<VideoItemType, "cover" | "updates">,
+>(
+    res: SanityDocument<T>[],
+    queryString: string,
+    cmsIdOrSlug: string,
+    msgNotFound = E30000,
+) {
+    if (!res[0]) {
+        const err = new ActionError({
+            message: msgNotFound,
+            code: "NOT_FOUND",
+        });
+        err.cause = {
+            cmsIdOrSlug,
+            GROQ: queryString,
+        };
+        throw err;
+    }
+    res[0].cover = resolveAssetPath(res[0].cover);
+
+    // 排序 `updates` 字段，按时间倒序排列，最新条目在前
+    if (Array.isArray(res[0].updates)) {
+        res[0].updates = res[0].updates.sort((a, b) => {
+            return new Date(b.date).getTime() - new Date(a.date).getTime();
+        });
+    }
+    return res;
+}
+
+// ============================================================================
+
+export const projectionBase = `
     _id,
     _updatedAt,
     'slug': slug.current,
@@ -22,16 +57,12 @@ const fetchProjections = `{
         "name": title
     },
     release,
-    duration,
     "cover": cover.asset->path,
     "cover_dimensions": cover.asset->{
         'width': metadata.dimensions.width,
         'height': metadata.dimensions.height
     },
-    description,
     sources,
-    links,
-    embedded,
     updates,
     'aircraft_families': aircraft_families[]->{
         _id,
@@ -88,8 +119,18 @@ const fetchProjections = `{
         start,
         end
     }
+`;
+
+const fetchProjections = `{
+    ${projectionBase},
+    duration,
+    description,
+    links,
+    embedded,
 }`;
 // links
+
+// ============================================================================
 
 const actions = {
     fetch: defineAction({
@@ -102,31 +143,12 @@ const actions = {
                 )}${fetchProjections}`;
                 const res = (
                     await fetch<VideoItemType>(queryString, {
-                        transform: (res, queryString) => {
-                            if (!res[0]) {
-                                const err = new ActionError({
-                                    message: E30000,
-                                    code: "NOT_FOUND",
-                                });
-                                err.cause = {
-                                    cmsIdOrSlug: _cmsIdOrSlug,
-                                    GROQ: queryString,
-                                };
-                                throw err;
-                            }
-                            res[0].cover = resolveAssetPath(res[0].cover);
-
-                            // 排序 `updates` 字段，按时间倒序排列，最新条目在前
-                            if (Array.isArray(res[0].updates)) {
-                                res[0].updates = res[0].updates.sort((a, b) => {
-                                    return (
-                                        new Date(b.date).getTime() -
-                                        new Date(a.date).getTime()
-                                    );
-                                });
-                            }
-                            return res;
-                        },
+                        transform: (res, queryString) =>
+                            transformResponseArray<VideoItemType>(
+                                res,
+                                queryString,
+                                _cmsIdOrSlug,
+                            ),
                         cache: {
                             key: ["video-details", _cmsIdOrSlug],
                         },

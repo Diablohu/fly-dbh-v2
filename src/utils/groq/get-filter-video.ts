@@ -5,7 +5,7 @@
  */
 function getFilterVideo(
     filterString: string,
-    opt: { noBracket?: boolean } = {},
+    opt: { type?: string; noBracket?: boolean } = { type: "video" },
 ) {
     filterString = filterString.trim();
     if (filterString !== "")
@@ -14,7 +14,7 @@ function getFilterVideo(
 
     return `${
         opt.noBracket ? "" : "*["
-    }_type == "video" && dateTime(release) < dateTime(now())${filterString}${
+    }_type == "${opt.type}" && dateTime(release) < dateTime(now())${filterString}${
         opt.noBracket ? "" : "]"
     }`;
 }

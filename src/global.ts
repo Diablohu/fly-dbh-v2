@@ -72,6 +72,7 @@ export const routeBase = {
     home: "/",
     videoList: "/videos",
     watch: "/watch",
+    read: "/read",
     live: "/live",
     challenges: "/challenges",
     tours: "/tours",
@@ -112,6 +113,10 @@ export function getVideoListPageLink(
 /** 生成路由: 视频观看页 */
 export function getVideoPageLink(slug: string) {
     return `${routeBase.watch}/${slug}`;
+}
+/** 生成路由: 文章阅读页 */
+export function getArticlePageLink(slug: string) {
+    return `${routeBase.read}/${slug}`;
 }
 /** 生成路由: 挑战列表页 */
 export function getChallengeCatalogPageLink(

@@ -1,5 +1,51 @@
 ---
-return Astro.rewrite("/404");
+import { actions, ActionError } from "astro:actions";
+import dayjs from "@/utils/dayjs";
+import DOMPurify from "isomorphic-dompurify";
+
+import Layout from "@/layouts/layout.astro";
+import Block from "@/components/block.astro";
+import Markdown from "@/components/markdown.astro";
+import ArticleContainer from "@/components/article-container.astro";
+import TagButton from "@/components/tag-button.astro";
+import HeroImage from "@/components/hero-image";
+import ChallengeItem from "@/components/challenge-item.tsx";
+
+import { getArticlePageLink as _getArticlePageLink } from "@/global";
+import prettifyTitle from "@/utils/prettify-title";
+import getVideoListPageLink from "@/utils/get-video-list-page-link";
+import getVideoListPageTypeInfo from "@/utils/get-video-list-page-type-info";
+import getVideoCategoryInfoFromRawTypeData, {
+    type CategoryInfoType,
+} from "@/utils/get-video-category-info-from-raw-type-data";
+import pageDataErrorHandler from "@/utils/page-data-error-handler";
+import flatChallengesFromAerodromeList from "@/utils/flat-challenges-from-aerodrome-list";
+
+// ============================================================================
+
+if (!Astro.params.slug) return Astro.redirect(getVideoListPageLink(), 303);
+
+const { data: article, error } = await Astro.callAction(
+    actions.readPage.fetch,
+    Astro.params.slug,
+);
+if (error || !article) {
+    const res = pageDataErrorHandler(
+        error ||
+            new ActionError({
+                code: "NOT_FOUND",
+                message: "No Video Found",
+            }),
+        Astro,
+    );
+    if ("redirect" in res) return Astro.redirect(res.redirect);
+    return Astro.rewrite(res.rewrite);
+}
+
+if (article.slug && article.slug !== Astro.params.slug)
+    return Astro.redirect(encodeURI(_getArticlePageLink(article.slug)), 301);
+
+const relatedChallenges = flatChallengesFromAerodromeList(article.aerodromes);
 
 /*
 TODO: Read Page
@@ -10,3 +56,244 @@ TODO: Read Page
     * Convert into Link Markdown while fetching post data in Astro Action
 */
 ---
+
+<Layout
+    title={prettifyTitle(article.title) + " | 模拟飞行文章"}
+    description={DOMPurify.sanitize(article.summary)}
+    contentType="article"
+    coverImage={article.cover}
+    coverImageWidth={article.cover_dimensions?.width}
+    coverImageHeight={article.cover_dimensions?.height}
+    header
+    footer
+>
+    <HeroImage sanityImageUri={article.cover} />
+
+    <Block class="body-block">
+        <section class="title">
+            <section class="tags">
+                {article.tags?.map(({ _id, slug, name }) => (
+                    <TagButton href={getVideoListPageLink("tag", slug || _id)}>
+                        {name}
+                    </TagButton>
+                ))}
+            </section>
+            <h1>{prettifyTitle(article.title)}</h1>
+            <section class="release">
+                {dayjs(new Date(article.release)).format(`YYYY年M月D日 HH:mm`)}
+            </section>
+        </section>
+
+        {article.summary && (
+            <section class="summary markdown-container">
+                <Markdown src={article.summary} />
+            </section>
+        )}
+
+        <ArticleContainer class="article-body markdown-container">
+            {Array.isArray(article.updates) &&
+                article.updates.map(({ date, content }) => (
+                    <>
+                        <p>
+                            📢UPDATE {dayjs(date).format("YYYY / MM / DD")}
+                            📢
+                        </p>
+                        <p>{content}</p>
+                        <hr />
+                    </>
+                ))}
+            <Markdown src={article.body} />
+        </ArticleContainer>
+
+        <section class="infos">
+            {!!article.sources && (
+                <dl class="sources">
+                    <dt>参考资料</dt>
+                    <dd class="markdown-container">
+                        <Markdown src={article.sources} />
+                    </dd>
+                </dl>
+            )}
+
+            {(
+                [
+                    // [
+                    //     "",
+                    //     video.tags?.map(({ _id, slug, name }) => ({
+                    //         name,
+                    //         route: getVideoListPageLink(
+                    //             "tag",
+                    //             slug || _id
+                    //         ),
+                    //     })),
+                    // ],
+                    [
+                        getVideoListPageTypeInfo("aircraftFamily").name,
+                        article.aircraft_families?.map((item) =>
+                            getVideoCategoryInfoFromRawTypeData(
+                                "aircraftFamily",
+                                item,
+                            ),
+                        ),
+                    ],
+                    [
+                        getVideoListPageTypeInfo("aircraftOnboardDevice").name,
+                        article.aircraft_onboard_devices?.map((item) =>
+                            getVideoCategoryInfoFromRawTypeData(
+                                "aircraftOnboardDevice",
+                                item,
+                            ),
+                        ),
+                    ],
+                    [
+                        getVideoListPageTypeInfo("aerodrome").name,
+                        article.aerodromes?.map((item) =>
+                            getVideoCategoryInfoFromRawTypeData(
+                                "aerodrome",
+                                item,
+                            ),
+                        ),
+                    ],
+                    [
+                        getVideoListPageTypeInfo("developer").name,
+                        article.developers?.map((item) =>
+                            getVideoCategoryInfoFromRawTypeData(
+                                "developer",
+                                item,
+                            ),
+                        ),
+                    ],
+                    [
+                        getVideoListPageTypeInfo("platform").name,
+                        article.games?.map((item) =>
+                            getVideoCategoryInfoFromRawTypeData(
+                                "platform",
+                                item,
+                            ),
+                        ),
+                    ],
+                    [
+                        getVideoListPageTypeInfo("platformUpdate").name,
+                        article.game_updates?.map((item) =>
+                            getVideoCategoryInfoFromRawTypeData(
+                                "platformUpdate",
+                                item,
+                            ),
+                        ),
+                    ],
+                    [
+                        getVideoListPageTypeInfo("event").name,
+                        article.events?.map((item) =>
+                            getVideoCategoryInfoFromRawTypeData("event", item),
+                        ),
+                    ],
+                ] as [string, CategoryInfoType[]][]
+            ).map(
+                ([relationName, tags]) =>
+                    Array.isArray(tags) &&
+                    tags.length > 0 && (
+                        <dl class="relation">
+                            {relationName && <dt>相关{relationName}</dt>}
+                            <dd class="tags">
+                                {tags?.map(
+                                    ({ prefix, name, suffix, route }) => (
+                                        <TagButton href={route} prefix={prefix}>
+                                            {name}
+                                            {suffix ? ` (${suffix})` : ""}
+                                        </TagButton>
+                                    ),
+                                )}
+                            </dd>
+                        </dl>
+                    ),
+            )}
+        </section>
+
+        {Array.isArray(relatedChallenges) && relatedChallenges.length > 0 && (
+            <dl class="infos more-contents">
+                <dt>相关机场的着陆挑战</dt>
+                <dd class="challenges">
+                    {relatedChallenges.map((item) => (
+                        <ChallengeItem item={item} showAircraftTypes />
+                    ))}
+                </dd>
+            </dl>
+        )}
+    </Block>
+</Layout>
+
+<style lang="less">
+    @import "@/utils/mixins.less";
+
+    .body-block {
+        max-width: @screen-size-lg;
+        margin-left: auto;
+        margin-right: auto;
+        margin-bottom: 6em;
+        user-select: auto;
+
+        section.title {
+            margin-top: 2em;
+            margin-bottom: 2em;
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 0 2em 0;
+            display: flex;
+            flex-flow: column nowrap;
+            gap: 0.5em;
+            & > .tags {
+                margin-bottom: 0.25em;
+            }
+            & > h1 {
+                margin: 0;
+            }
+            &:has(+ section.summary) {
+                border-bottom: 0;
+                margin-bottom: -1em;
+            }
+        }
+
+        section.summary {
+            margin-top: 0;
+            margin-bottom: 2em;
+            padding: 0.3333em 1.3333em;
+            border: 1px solid var(--border-color);
+            background: var(--menu-background-color);
+            border-radius: 0.5em;
+            box-shadow: var(--overlay-box-shadow);
+        }
+
+        section.article-body {
+            margin-top: 2em;
+            margin-bottom: 3em;
+            padding: 0 0 3em 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        section.infos {
+            margin: 3em auto 0 auto;
+            dl {
+                margin: 0;
+                padding: 0;
+                & > dt {
+                    // color: var(--text-color-primary);
+                    color: var(--text-color-secondary);
+                    margin: 0 0 0.3333em 0;
+                    // font-weight: bolder;
+                }
+                & > dd {
+                    margin: 0;
+                    padding: 0;
+                }
+            }
+            dl + dl {
+                margin-top: 1.5em;
+            }
+            .sources {
+                color: var(--text-color-primary);
+                :global(ul) {
+                    padding-left: 1.5em;
+                }
+            }
+        }
+    }
+</style>

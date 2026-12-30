@@ -10,12 +10,16 @@ import styles from "./challenge-item.module.less";
 
 // ============================================================================
 
+export type PropChallengeItemType = Partial<ChallengeListItemType> &
+    Pick<ChallengeListItemType, "_id" | "name" | "difficulty"> &
+    Partial<Pick<ChallengeItemType, "hazards" | "airac_cyle">>;
+
+// ============================================================================
+
 const ChallengeItem: FC<{
     className?: string;
     classNameHazards?: string;
-    item: Partial<ChallengeListItemType> &
-        Pick<ChallengeListItemType, "_id" | "name" | "difficulty"> &
-        Partial<Pick<ChallengeItemType, "hazards" | "airac_cyle">>;
+    item: PropChallengeItemType;
     /** 在难度行显示最大允许 Category */
     showMaxCategory?: boolean;
     /** 在难度下方显示飞机类型 */

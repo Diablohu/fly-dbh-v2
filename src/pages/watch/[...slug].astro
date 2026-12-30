@@ -26,6 +26,7 @@ import getVideoCategoryInfoFromRawTypeData, {
     type CategoryInfoType,
 } from "@/utils/get-video-category-info-from-raw-type-data";
 import pageDataErrorHandler from "@/utils/page-data-error-handler";
+import flatChallengesFromAerodromeList from "@/utils/flat-challenges-from-aerodrome-list";
 
 // ============================================================================
 
@@ -52,17 +53,7 @@ if (error || !video) {
 if (video.slug && video.slug !== Astro.params.slug)
     return Astro.redirect(encodeURI(_getVideoPageLink(video.slug)), 301);
 
-const relatedChallenges = video.aerodromes
-    ?.flatMap((aerodrome) =>
-        aerodrome.challenges?.map((challenge) => ({
-            aerodrome,
-            ...challenge,
-        })),
-    )
-    .filter(Boolean)
-    .sort(
-        (a, b) => (b?.difficulty || 0) - (a?.difficulty || 0),
-    ) as unknown as Array<React.ComponentProps<typeof ChallengeItem>["item"]>;
+const relatedChallenges = flatChallengesFromAerodromeList(video.aerodromes);
 ---
 
 <Layout

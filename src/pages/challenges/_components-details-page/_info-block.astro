@@ -1,4 +1,6 @@
 ---
+import ArticleContainer from "@/components/article-container.astro";
+
 type Props = {
     title?: string;
     titleLink?: string;
@@ -21,16 +23,14 @@ const TitleChild = titleLink ? "a" : Fragment;
 
 <section class="info-block" {...props}>
     <h3 class="title">
-        {
-            title && (
-                <TitleChild href={titleLink}>
-                    {emoji && <span class="emoji">{emoji}</span>}
-                    {title}
-                </TitleChild>
-            )
-        }
+        {title && (
+            <TitleChild href={titleLink}>
+                {emoji && <span class="emoji">{emoji}</span>}
+                {title}
+            </TitleChild>
+        )}
     </h3>
-    <section
+    <ArticleContainer
         class:list={[
             "body",
             bodyClass,
@@ -40,7 +40,7 @@ const TitleChild = titleLink ? "a" : Fragment;
         ]}
     >
         {isTodo ? "待补充……" : <slot />}
-    </section>
+    </ArticleContainer>
 </section>
 
 <style lang="less">
@@ -48,10 +48,7 @@ const TitleChild = titleLink ? "a" : Fragment;
 
     .info-block {
         --title-border-x-offset: -0.3333em;
-        --body-first-paragraph-margin-top: 0.75em;
         --dl-padding-left: 2.75em;
-        --img-max-width: 75%;
-        --img-max-height: calc(100vh - var(--global-sticky-top) - 10rem);
 
         .screen-lg({
             --img-max-width: calc(100% - var(--global-edge-safe-distance) * 2);
@@ -88,35 +85,10 @@ const TitleChild = titleLink ? "a" : Fragment;
             }
         }
         .body {
-            color: var(--text-color-primary);
             // margin-top: 0.5em;
             // user-select: all;
             &.is-todo {
                 color: var(--text-color-secondary);
-            }
-            :global(h4) {
-                // margin-top: 1.5em;
-                margin-bottom: 0.6667em;
-                font-style: italic;
-                & ~ :global(h4) {
-                    margin-top: 1.6667em;
-                }
-            }
-            :global(h1),
-            :global(h2),
-            :global(h3),
-            :global(h4),
-            :global(h5),
-            :global(h6),
-            :global(ul),
-            :global(p) {
-                &:first-child {
-                    margin-top: var(--body-first-paragraph-margin-top);
-                }
-                margin-top: 1.25em;
-            }
-            :global(ul ul) {
-                --body-first-paragraph-margin-top: 0;
             }
 
             :global(dl) {
@@ -155,17 +127,6 @@ const TitleChild = titleLink ? "a" : Fragment;
                         padding-left: 2em;
                     }
                 }
-            }
-
-            :global(img) {
-                display: block;
-                width: 100%;
-                height: 100%;
-                max-width: var(--img-max-width);
-                max-height: var(--img-max-height);
-                margin-left: auto;
-                margin-right: auto;
-                object-fit: contain;
             }
 
             :global(code) {

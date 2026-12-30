@@ -5,6 +5,7 @@ import sitemap from "./sitemap";
 import search from "./search";
 import videoListPage from "./video-list-page";
 import watchPage from "./watch-page";
+import readPage from "./read-page";
 import challenge from "./challenge";
 
 export const server = {
@@ -16,6 +17,7 @@ export const server = {
     homePage,
     videoListPage,
     watchPage,
+    readPage,
 
     sitemap,
     rssFeed,

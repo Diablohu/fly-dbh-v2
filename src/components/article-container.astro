@@ -1,0 +1,67 @@
+---
+type Props = {} & astroHTML.JSX.HTMLAttributes;
+
+const { class: className, ...props } = Astro.props;
+---
+
+<section class:list={["article-container", className]} {...props}>
+    <slot />
+</section>
+
+<style lang="less">
+    @import "@/utils/mixins.less";
+
+    .article-container {
+        --body-first-paragraph-margin-top: 0.75em;
+        --img-max-width: 75%;
+        --img-max-height: calc(100vh - var(--global-sticky-top) - 10rem);
+
+        .screen-lg({
+            --img-max-width: calc(100% - var(--global-edge-safe-distance) * 2);
+        });
+        .screen-md-below({
+            --img-max-width: 100%;
+            --img-max-height: calc(100vh - var(--global-sticky-top) - 15rem);
+        });
+
+        position: relative;
+
+        color: var(--text-color-primary);
+
+        :global(h4) {
+            // margin-top: 1.5em;
+            margin-bottom: 0.6667em;
+            font-style: italic;
+            & ~ :global(h4) {
+                margin-top: 1.6667em;
+            }
+        }
+        :global(h1),
+        :global(h2),
+        :global(h3),
+        :global(h4),
+        :global(h5),
+        :global(h6),
+        :global(ul),
+        :global(p) {
+            &:first-child {
+                margin-top: var(--body-first-paragraph-margin-top);
+            }
+            margin-top: 1.25em;
+        }
+        :global(ul ul) {
+            --body-first-paragraph-margin-top: 0;
+        }
+
+        :global(img) {
+            display: block;
+            width: 100%;
+            height: 100%;
+            max-width: var(--img-max-width);
+            max-height: var(--img-max-height);
+            margin-left: auto;
+            margin-right: auto;
+            object-fit: contain;
+        }
+    }
+</style>
