@@ -55,53 +55,46 @@ const moreLink =
     {...props}
 >
     <dt class="collection-title">
-        <h3>
-            {titleMore ? <a href={moreLink}>{title}</a> : title}
-        </h3>
-        {
-            showMore && (
-                <span class="link-more">
-                    <a href={moreLink}>
-                        {showMore === true ? "更多" : showMore}
-                    </a>
-                </span>
-            )
-        }
+        <h3>{titleMore ? <a href={moreLink}>{title}</a> : title}</h3>
+        {showMore && (
+            <span class="link-more">
+                <a href={moreLink}>{showMore === true ? "更多" : showMore}</a>
+            </span>
+        )}
     </dt>
     <dd class="collection-list">
-        {
-            !videos || !Array.isArray(videos) || videos.length < 1 ? (
-                <slot />
-            ) : (
-                <VideoListHorizontal
-                    client:idle
-                    videos={videos.map((post) => ({
-                        _id: post._id,
-                        slug: post.slug,
-                        title: post.title,
-                        cover: post.cover,
-                        duration: post.duration,
-                        links: post.links,
-                        infos: [
-                            [
-                                ...(getVideoItemTopTags(
-                                    post,
-                                    name === "tutorials"
-                                        ? "tutorial"
-                                        : name === "reviews"
-                                          ? "review"
-                                          : (name as Parameters<
-                                                typeof getVideoItemTopTags
-                                            >[1]),
-                                ) || []),
-                                new Date(post.release),
-                            ].filter(Boolean),
-                        ],
-                    }))}
-                    allowAssetPriorityHigh={allowAssetPriorityHigh}
-                />
-            )
-        }
+        {!videos || !Array.isArray(videos) || videos.length < 1 ? (
+            <slot />
+        ) : (
+            <VideoListHorizontal
+                client:idle
+                videos={videos.map((post) => ({
+                    _type: post._type,
+                    _id: post._id,
+                    slug: post.slug,
+                    title: post.title,
+                    cover: post.cover,
+                    duration: post.duration,
+                    links: post.links,
+                    infos: [
+                        [
+                            ...(getVideoItemTopTags(
+                                post,
+                                name === "tutorials"
+                                    ? "tutorial"
+                                    : name === "reviews"
+                                      ? "review"
+                                      : (name as Parameters<
+                                            typeof getVideoItemTopTags
+                                        >[1]),
+                            ) || []),
+                            new Date(post.release),
+                        ].filter(Boolean),
+                    ],
+                }))}
+                allowAssetPriorityHigh={allowAssetPriorityHigh}
+            />
+        )}
     </dd>
     <slot name="extra" />
 </dl>

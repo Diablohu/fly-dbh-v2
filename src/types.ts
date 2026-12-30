@@ -95,7 +95,11 @@ export type VideoTagType = {
     slug?: string;
 };
 
+export type VideoOrArticleItemType = {
+    _type?: VideoItemType["_type"] | ArticleItemType["_type"];
+};
 export type VideoItemType = {
+    _type: "video";
     _id: string;
     _updatedAt: string;
     slug?: string;
@@ -190,6 +194,7 @@ export type ArticleItemType = Pick<
     | "game_updates"
     | "events"
 > & {
+    _type: "article";
     summary: string;
     body: string;
 };
@@ -351,7 +356,7 @@ export type ChallengeItemType = {
             slug: string;
         }
     >;
-    videos_this_aerodrome: Pick<
+    videos_this_aerodrome: (Pick<
         VideoItemType,
         | "_id"
         | "slug"
@@ -361,7 +366,9 @@ export type ChallengeItemType = {
         | "cover"
         | "tags"
         | "links"
-    >[];
+    > & {
+        _type: "video" | "article";
+    })[];
     video_url_briefing: { name: string; url: string }[];
     video_this_aerodrome_extreme_airport: Pick<VideoItemType, "_id" | "slug">;
 };
@@ -373,7 +380,8 @@ export type ChallengeItemType = {
 // #region 首页
 export type HomeVideoDocumentType = SanityDocument<
     Partial<VideoItemType> &
-        Pick<VideoItemType, "_id" | "title" | "release" | "cover" | "tags">
+        Pick<VideoItemType, "_id" | "title" | "release" | "cover" | "tags"> &
+        VideoOrArticleItemType
 >;
 export type HomeCollectionsType = {
     config: SiteConfigsType;

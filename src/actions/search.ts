@@ -7,6 +7,7 @@ import {
     type VideoListPageTypesType,
     type AerodromeCodeType,
     type ChallengeItemType,
+    type VideoOrArticleItemType,
 } from "@/types";
 import { commonAircraftNameSuffix } from "@/global";
 
@@ -50,6 +51,7 @@ const getKeywords = (keyword: string, split = false) =>
         ]),
     ].filter((seg) => Boolean(seg) && !/^\s+$/.test(seg));
 const projection = `{
+    _type,
     _id,
     "slug": slug.current,
     title,
@@ -70,7 +72,8 @@ type ReturnVideoItemType = Partial<VideoItemType> &
     Pick<
         VideoItemType,
         "_id" | "title" | "release" | "cover" | "tags" | "links"
-    >;
+    > &
+    VideoOrArticleItemType;
 type ResultType = {
     list: SanityDocument<ReturnVideoItemType>[];
     total: number;
@@ -143,6 +146,9 @@ function getGroqAndFilters(keyword: string) {
     /** GROQ: 查询视频内容 */
     const groqVideos = `${getGroqFilterVideo(
         getKeywordFilter("title") + getKeywordFilterTags(),
+        {
+            type: ["video", "article"],
+        },
     )}
 ${projection}
 | order( release desc )`;

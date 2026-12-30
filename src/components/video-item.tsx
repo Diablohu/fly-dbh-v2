@@ -9,7 +9,11 @@ import {
 import classNames from "classnames";
 
 import { getVideoPageLink } from "@/global";
-import { type VideoTagType, type VideoItemType } from "@/types";
+import {
+    type VideoTagType,
+    type VideoItemType,
+    type VideoOrArticleItemType,
+} from "@/types";
 
 import prettifyTitle from "@/utils/prettify-title";
 import getDateString from "@/utils/get-date-string";
@@ -24,13 +28,11 @@ import styles from "./video-item.module.less";
 // ============================================================================
 
 export type Props = Pick<Required<VideoItemType>, "_id" | "title" | "cover"> &
-    Pick<Partial<VideoItemType>, "slug" | "duration" | "links"> & {
+    Pick<Partial<VideoItemType>, "slug" | "duration" | "links"> &
+    VideoOrArticleItemType & {
         tags?: Array<VideoTagType | string>;
         infos?: (
-            | string
-            | Date
-            | VideoTagType
-            | Array<string | Date | VideoTagType>
+            string | Date | VideoTagType | Array<string | Date | VideoTagType>
         )[];
         /**
          * 是否优先显示媒体资源
@@ -48,6 +50,7 @@ const VideoItem: FC<Props & AnchorHTMLAttributes<HTMLAnchorElement>> & {
     getDurationText?: (duration: number) => string;
 } = memo(
     ({
+        _type = "video",
         _id,
         slug,
         title,
@@ -78,7 +81,10 @@ const VideoItem: FC<Props & AnchorHTMLAttributes<HTMLAnchorElement>> & {
         // }, []);
 
         return (
-            <figure className={classNames([styles["video-item"], className])}>
+            <figure
+                className={classNames([styles["video-item"], className])}
+                data-type={_type}
+            >
                 <a
                     className={styles["body"]}
                     href={getVideoPageLink(slug || _id)}

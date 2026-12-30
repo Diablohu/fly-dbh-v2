@@ -194,7 +194,10 @@ difficulty,` +
             videos &&
                 `
 video_url_briefing,
-'videos_this_aerodrome': ${getGroqFilterVideo(`references(^.aerodrome->_id)`)}{
+'videos_this_aerodrome': ${getGroqFilterVideo(`references(^.aerodrome->_id)`, {
+                    type: ["video", "article"],
+                })}{
+    _type,
     _id,
     'slug': slug.current,
     title,

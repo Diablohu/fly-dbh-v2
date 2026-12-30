@@ -13,10 +13,7 @@ type Props = {
 };
 
 type ValidAreaType =
-    | "tutorial-airliner"
-    | "tutorial-light"
-    | "hot-news"
-    | "basics";
+    "tutorial-airliner" | "tutorial-light" | "hot-news" | "basics";
 
 type SpotlightListType = Array<
     | {
@@ -187,64 +184,63 @@ try {
     backgroundColor="teal"
 >
     <section class="spotlight">
-        {
-            spotlights.map((list) =>
-                "tags" in list &&
-                Array.isArray(list.tags) &&
-                list.tags.length > 0 ? (
-                    <section
-                        class="tag-list"
-                        data-name={list.name}
-                        data-area={list.area}
-                    >
-                        <strong class="list-title">
-                            {list.href ? (
-                                <a href={list.href}>{list.name}</a>
-                            ) : (
-                                list.name
-                            )}
-                        </strong>
+        {spotlights.map((list) =>
+            "tags" in list &&
+            Array.isArray(list.tags) &&
+            list.tags.length > 0 ? (
+                <section
+                    class="tag-list"
+                    data-name={list.name}
+                    data-area={list.area}
+                >
+                    <strong class="list-title">
+                        {list.href ? (
+                            <a href={list.href}>{list.name}</a>
+                        ) : (
+                            list.name
+                        )}
+                    </strong>
 
-                        <span class="tags">
-                            {list.tags.map(([prefix, name, route]) => (
-                                <TagButton
-                                    href={`${getVideoListPageLink()}/${route}`}
-                                    prefix={prefix}
-                                >
-                                    {name}
-                                </TagButton>
-                            ))}
-                        </span>
-                    </section>
-                ) : "videos" in list &&
-                  Array.isArray(list.videos) &&
-                  list.videos.length > 0 ? (
-                    <section
-                        class="video-list-horizontal"
-                        data-name={list.name}
-                        data-area={list.area}
-                    >
-                        <strong class="list-title">
-                            {list.href ? (
-                                <a href={list.href}>{list.name}</a>
-                            ) : (
-                                list.name
-                            )}
-                        </strong>
-                        <VideoListHorizontal
-                            client:idle
-                            videos={list.videos.map((post) => ({
-                                _id: post._id,
-                                slug: post.slug,
-                                title: post.title,
-                                cover: urlPrefixSanityImageCdn + post.cover,
-                                links: post.links,
-                            }))}
-                        />
-                    </section>
-                ) : null,
-            )
-        }
+                    <span class="tags">
+                        {list.tags.map(([prefix, name, route]) => (
+                            <TagButton
+                                href={`${getVideoListPageLink()}/${route}`}
+                                prefix={prefix}
+                            >
+                                {name}
+                            </TagButton>
+                        ))}
+                    </span>
+                </section>
+            ) : "videos" in list &&
+              Array.isArray(list.videos) &&
+              list.videos.length > 0 ? (
+                <section
+                    class="video-list-horizontal"
+                    data-name={list.name}
+                    data-area={list.area}
+                >
+                    <strong class="list-title">
+                        {list.href ? (
+                            <a href={list.href}>{list.name}</a>
+                        ) : (
+                            list.name
+                        )}
+                    </strong>
+                    <VideoListHorizontal
+                        client:idle
+                        videos={list.videos.map((post) => ({
+                            _type: post._type,
+                            _id: post._id,
+                            slug: post.slug,
+                            title: post.title,
+                            cover: urlPrefixSanityImageCdn + post.cover,
+                            links: post.links,
+                        }))}
+                    />
+                </section>
+            ) : null,
+        )}
     </section>
 </Collection>
 

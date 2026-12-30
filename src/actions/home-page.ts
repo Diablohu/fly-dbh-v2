@@ -8,6 +8,7 @@ import getGroqFilterVideo from "@/utils/groq/get-filter-video";
 
 const fetchSorting = ` | order( release desc )`;
 const getProjections = (collection: string) => `{
+    _type,
     _id,
     'slug': slug.current,
     title,
@@ -88,6 +89,9 @@ ${(
                 : tagSlug
                   ? ` && ${getFilterTag(tagSlug, filterType)}`
                   : "",
+            {
+                type: ["video", "article"],
+            },
         )} ${fetchSorting} ${getProjections(name)} [0...${count}]`;
     })
     .join(",")},

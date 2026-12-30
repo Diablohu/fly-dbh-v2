@@ -5,16 +5,18 @@
  */
 function getFilterVideo(
     filterString: string,
-    opt: { type?: string; noBracket?: boolean } = { type: "video" },
+    opt: { type?: string | string[]; noBracket?: boolean } = { type: "video" },
 ) {
     filterString = filterString.trim();
     if (filterString !== "")
         filterString =
             " " + (/^\&\&/.test(filterString) ? "" : "&& ") + filterString;
 
-    return `${
-        opt.noBracket ? "" : "*["
-    }_type == "${opt.type}" && dateTime(release) < dateTime(now())${filterString}${
+    return `${opt.noBracket ? "" : "*["}_type ${
+        Array.isArray(opt.type)
+            ? `in [${opt.type.map((s) => `"${s}"`).join(",")}]`
+            : `== "${opt.type}"`
+    } && dateTime(release) < dateTime(now())${filterString}${
         opt.noBracket ? "" : "]"
     }`;
 }

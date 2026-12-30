@@ -6,7 +6,11 @@ import {
     type ComponentProps,
 } from "react";
 import { actions } from "astro:actions";
-import { type VideoListPageTypesType, type VideoItemType } from "@/types";
+import {
+    type VideoListPageTypesType,
+    type VideoItemType,
+    type VideoOrArticleItemType,
+} from "@/types";
 
 import ListContainerGrid from "@/components/list-container-grid";
 import VideoItem from "@/components/video-item";
@@ -24,7 +28,8 @@ const ListContainer = ListContainerGrid<
 // ============================================================================
 
 type ItemType = Partial<VideoItemType> &
-    Pick<VideoItemType, "_id" | "title" | "release" | "cover">;
+    Pick<VideoItemType, "_id" | "title" | "release" | "cover"> &
+    VideoOrArticleItemType;
 type Props = {
     type?: VideoListPageTypesType | "search";
     slug?: string;
@@ -186,6 +191,7 @@ const VideoListGrid: FC<Props> = ({
         () => (post) => {
             return (
                 <VideoItem
+                    _type={post._type}
                     _id={post._id}
                     slug={post.slug}
                     title={post.title}

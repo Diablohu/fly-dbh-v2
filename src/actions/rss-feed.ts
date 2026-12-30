@@ -12,6 +12,7 @@ import getGroqFilterVideo from "@/utils/groq/get-filter-video";
 // ============================================================================
 
 const getProjections = () => `{
+    _type,
     _id,
     _createdAt,
     'slug': slug.current,
@@ -47,6 +48,7 @@ const actions = {
                 return await fetch<ReturnVideoItemType>(
                     `*[${getGroqFilterVideo("", {
                         noBracket: true,
+                        type: ["video", "article"],
                     })} || (_type == "approach_challenge" && defined(airac_cyle))] ${getProjections()} | order( _createdAt desc ) [0...20]`,
                     {
                         transform: (res, queryString) => {

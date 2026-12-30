@@ -12,13 +12,16 @@ const cacheOptions = {
 
 const actions = {
     /** 
-     // #region 全列表：视频
+     // #region 全列表：视频 & 文章
      */
     fetchVideos: defineAction({
         handler: async (_, context) => {
             try {
                 const queryString = `\
-${getGroqFilterVideo("")} {
+${getGroqFilterVideo("", {
+    type: ["video", "article"],
+})} {
+    _type,
     _id,
     'slug': slug.current,
     release,

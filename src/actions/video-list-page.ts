@@ -8,6 +8,7 @@ import {
     type AerodromeItemType,
     type ChallengeItemType,
     type AircraftTypes,
+    type VideoOrArticleItemType,
 } from "@/types";
 import { allLevel2Tags } from "@/global";
 
@@ -56,6 +57,7 @@ const getFilter = (type?: VideoListPageTypesType, slug?: string) => {
     return "";
 };
 const getProjections = (type?: VideoListPageTypesType, slug?: string) => `{
+    _type,
     _id,
     'slug': slug.current,
     title,
@@ -93,7 +95,8 @@ const getProjections = (type?: VideoListPageTypesType, slug?: string) => `{
     }
 }`;
 type ReturnVideoItemType = Partial<VideoItemType> &
-    Pick<VideoItemType, "_id" | "title" | "release" | "cover" | "tags">;
+    Pick<VideoItemType, "_id" | "title" | "release" | "cover" | "tags"> &
+    VideoOrArticleItemType;
 export type ResponseDataType = {
     list: ReturnVideoItemType[];
     total: number;
@@ -141,8 +144,11 @@ const actions = {
                                     ")"
                           }`
                         : "",
+                    {
+                        type: ["video", "article"],
+                    },
                 )} ${getProjections(filters?.[0].type, filters?.[0].slug)}`;
-                // console.log({ query });
+
                 return (await fetch(
                     `{
 'list' : ${query} | order( release desc ) ${
@@ -435,13 +441,23 @@ ${
 *[_type == "${currentType}"${
                         type === "aircraftFamily"
                             ? ` && (
-    count(${getGroqFilterVideo("references(^._id)")}) > 0
+    count(${getGroqFilterVideo("references(^._id)", {
+        type: ["video", "article"],
+    })}) > 0
     || (defined(onboard_devices) && count(${getGroqFilterVideo(
         "references(^.onboard_devices[]->_id)",
+        {
+            type: ["video", "article"],
+        },
     )}) > 0)
 )`
                             : type
-                              ? ` && count(${getGroqFilterVideo("references(^._id)")}) > 0`
+                              ? ` && count(${
+                                    (getGroqFilterVideo("references(^._id)"),
+                                    {
+                                        type: ["video", "article"],
+                                    })
+                                }) > 0`
                               : ""
                     }${
                         type === "tagSubCategory"
