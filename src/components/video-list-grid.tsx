@@ -27,7 +27,7 @@ const ListContainer = ListContainerGrid<
 
 // ============================================================================
 
-type ItemType = Partial<VideoItemType> &
+type ItemType = Partial<Omit<VideoItemType, "_type">> &
     Pick<VideoItemType, "_id" | "title" | "release" | "cover"> &
     VideoOrArticleItemType;
 type Props = {

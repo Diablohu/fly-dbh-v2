@@ -20,7 +20,7 @@ const { list, aerodromeSlug, ...props } = Astro.props;
     Array.isArray(list) && list.length > 0 && (
         <InfoBlock
             {...props}
-            title="本机场的相关视频"
+            title="本机场的相关视频＆文章"
             titleLink={getVideoListPageLink("aerodrome", aerodromeSlug)}
         >
             <VideoListGrid

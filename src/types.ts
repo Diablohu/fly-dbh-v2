@@ -356,19 +356,18 @@ export type ChallengeItemType = {
             slug: string;
         }
     >;
-    videos_this_aerodrome: (Pick<
-        VideoItemType,
-        | "_id"
-        | "slug"
-        | "title"
-        | "release"
-        | "duration"
-        | "cover"
-        | "tags"
-        | "links"
-    > & {
-        _type: "video" | "article";
-    })[];
+    videos_this_aerodrome: (VideoOrArticleItemType &
+        Pick<
+            VideoItemType,
+            | "_id"
+            | "slug"
+            | "title"
+            | "release"
+            | "duration"
+            | "cover"
+            | "tags"
+            | "links"
+        >)[];
     video_url_briefing: { name: string; url: string }[];
     video_this_aerodrome_extreme_airport: Pick<VideoItemType, "_id" | "slug">;
 };

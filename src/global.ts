@@ -162,7 +162,7 @@ export const navLinks = [
     {
         key: "videos",
         route: getVideoListPageLink(),
-        name: "视频",
+        name: "视频&文章",
         icon: "",
         extraChecks: [/^\/watch\//],
     },

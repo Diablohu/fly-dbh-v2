@@ -71,10 +71,10 @@ const title = {
     category: isIndex
         ? ""
         : type === "tag"
-          ? "模拟飞行视频"
-          : `模拟飞行视频 / ${getVideoListPageTypeInfo(type).name}`,
+          ? "模拟飞行视频＆文章"
+          : `模拟飞行视频＆文章 / ${getVideoListPageTypeInfo(type).name}`,
     main: isIndex
-        ? "最新模拟飞行视频"
+        ? "最新模拟飞行视频＆文章"
         : (type === "tag"
               ? currentCategoryInfo?.title
               : type === "aerodrome"

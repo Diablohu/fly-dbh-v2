@@ -1,9 +1,13 @@
-import { type VideoItemType, type VideoTagType } from "@/types";
+import {
+    type VideoItemType,
+    type VideoTagType,
+    type VideoOrArticleItemType,
+} from "@/types";
 import { level2Tags } from "@/global";
 import { EXTREME_AIRPORT } from "@/constants/video-tags";
 
 const getVideoItemTopTags = (
-    post: Partial<VideoItemType>,
+    post: Partial<Omit<VideoItemType, "_type">> & VideoOrArticleItemType,
     purpose:
         | "latest"
         | "search-result"
@@ -13,7 +17,7 @@ const getVideoItemTopTags = (
         | "review"
         | "world"
         | "chat"
-        | "short"
+        | "short",
 ): VideoTagType[] | undefined => {
     switch (purpose) {
         case "latest":
@@ -40,7 +44,7 @@ const getVideoItemTopTags = (
 
         case "tutorial": {
             const thisTag = post.tags?.filter((tag) =>
-                level2Tags["tutorial"].includes(tag.slug || "")
+                level2Tags["tutorial"].includes(tag.slug || ""),
             )[0];
             return thisTag
                 ? [
@@ -58,7 +62,7 @@ const getVideoItemTopTags = (
             const level2Tag =
                 "news" in level2Tags &&
                 post.tags?.filter((tag) =>
-                    level2Tags["news"].includes(tag.slug || "")
+                    level2Tags["news"].includes(tag.slug || ""),
                 )[0];
             if (level2Tag)
                 return [
@@ -110,7 +114,7 @@ const getVideoItemTopTags = (
 
         case "world": {
             const thisTag = post.tags?.filter((tag) =>
-                [EXTREME_AIRPORT].includes(tag.slug || "")
+                [EXTREME_AIRPORT].includes(tag.slug || ""),
             )[0];
             return thisTag
                 ? [

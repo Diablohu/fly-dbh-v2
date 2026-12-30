@@ -3,14 +3,17 @@
 .video-item {
     --font-size-scale: 1;
     --cover-scale: 1;
+    --cover-extend-height: 0px;
     --infos-margin-top: calc(0.3333em / var(--font-size-scale));
     --infos-text-color: var(--text-color-secondary);
+    --infos-padding-right: 0px;
     --info-overlay-edge: unit((8 / @base-font-size-number), em);
     --links-opacity: 0;
     --links-opacity-hover: 0;
     --links-translate-x: 100%;
     --links-translate-x-hover: 100%;
     --menu-handle-size: unit((30 / @base-font-size-number), em);
+    --duration-color: var(--light-theme-color);
 
     --img-max-width: none;
     --img-max-height: none;
@@ -36,7 +39,7 @@
 
     .styles-info-overlay() {
         background: var(--dark-theme-color-p-80);
-        color: var(--light-theme-color);
+        color: var(--duration-color);
         opacity: 0.85;
         border-radius: 6px;
     }
@@ -53,31 +56,41 @@
     .cover {
         position: relative;
         display: block;
-        width: 100%;
-        height: 0;
-        padding-bottom: percentage((9 / 16));
-        overflow: hidden;
-        border-radius: 10px;
-        background: var(--border-color);
-        margin-bottom: 0.5em;
+        margin-bottom: calc(0.5em - var(--cover-extend-height) * 1.06667);
 
-        & > img {
-            position: absolute;
-            top: 0;
-            left: 0;
+        & > picture {
+            position: relative;
+            display: block;
             width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform var(--base-transition-duration) ease-in-out;
-            transform: scale(var(--cover-scale));
+            height: 0;
+            padding-bottom: calc(
+                percentage((9 / 16)) + var(--cover-extend-height)
+            );
+            overflow: hidden;
+            border-radius: 10px;
+            background: var(--border-color);
+            & > img {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                transition: transform var(--base-transition-duration)
+                    ease-in-out;
+                transform: scale(var(--cover-scale));
+            }
         }
 
         &[data-duration] {
             &::after {
                 .styles-info-overlay();
+                z-index: 5;
                 content: attr(data-duration);
                 position: absolute;
-                bottom: var(--info-overlay-edge);
+                bottom: calc(
+                    var(--info-overlay-edge) + var(--cover-extend-height) * 0.46
+                );
                 right: var(--info-overlay-edge);
                 font-size: smaller;
                 // font-size: x-small;
@@ -86,14 +99,32 @@
                 line-height: 1.6667;
             }
         }
+
+        &::before {
+            content: "";
+            position: absolute;
+            z-index: 2;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: calc(var(--cover-extend-height) * 1.5);
+            background: linear-gradient(
+                to top,
+                var(--theme-color) 33.3333%,
+                transparent
+            );
+        }
     }
 
     .info-section {
+        position: relative;
+        z-index: 5;
         display: block;
         // margin: calc(@base-font-size-number * var(--font-size)) 0.25em 0 0.25em;
         margin: var(--infos-margin-top) 0.25em 0 0.25em;
         font-size: calc(1em * var(--font-size-scale));
         line-height: calc(1em / var(--font-size-scale));
+        padding-right: var(--infos-padding-right);
         // padding-right: calc(var(--menu-handle-size) * 2 / 3);
 
         &.tags {
@@ -248,4 +279,13 @@
     //     background: var(--tag-background-color);
     //     border-radius: 10px;
     // }
+
+    &[data-type="article"] {
+        --cover-extend-height: 4em;
+        --infos-padding-right: 3em;
+        // .cover {
+        //     height: 4em;
+        //     margin-bottom: -4em;
+        // }
+    }
 }

@@ -452,12 +452,12 @@ ${
     )}) > 0)
 )`
                             : type
-                              ? ` && count(${
-                                    (getGroqFilterVideo("references(^._id)"),
+                              ? ` && count(${getGroqFilterVideo(
+                                    "references(^._id)",
                                     {
                                         type: ["video", "article"],
-                                    })
-                                }) > 0`
+                                    },
+                                )}) > 0`
                               : ""
                     }${
                         type === "tagSubCategory"

@@ -8,7 +8,7 @@ import {
 } from "react";
 import classNames from "classnames";
 
-import { getVideoPageLink } from "@/global";
+import { getVideoPageLink, getArticlePageLink } from "@/global";
 import {
     type VideoTagType,
     type VideoItemType,
@@ -87,59 +87,71 @@ const VideoItem: FC<Props & AnchorHTMLAttributes<HTMLAnchorElement>> & {
             >
                 <a
                     className={styles["body"]}
-                    href={getVideoPageLink(slug || _id)}
+                    href={
+                        _type === "video"
+                            ? getVideoPageLink(slug || _id)
+                            : getArticlePageLink(slug || _id)
+                    }
                     // href={searchString}
                     // onClick={onClick}
                     // data-astro-prefetch="false"
                 >
-                    <picture
+                    <span
                         className={styles["cover"]}
                         data-duration={
-                            typeof duration === "number"
-                                ? VideoItem.getDurationText?.(duration)
-                                : undefined
+                            _type === "article"
+                                ? "文章"
+                                : typeof duration === "number"
+                                  ? VideoItem.getDurationText?.(duration)
+                                  : undefined
                         }
                     >
-                        <source
-                            srcSet={[
-                                getSanityImageUrl(cover, {
+                        <picture>
+                            <source
+                                srcSet={[
+                                    getSanityImageUrl(cover, {
+                                        fm: "webp",
+                                        w: thumbnailWidthBase,
+                                        q: thumbnailQuality,
+                                    }),
+                                    `${getSanityImageUrl(cover, {
+                                        fm: "webp",
+                                        w: thumbnailWidthBase * 1.25,
+                                        q: thumbnailQuality,
+                                    })} 1.25x`,
+                                    `${getSanityImageUrl(cover, {
+                                        fm: "webp",
+                                        w: thumbnailWidthBase * 1.5,
+                                        q: thumbnailQuality,
+                                    })} 1.5x`,
+                                    `${getSanityImageUrl(cover, {
+                                        fm: "webp",
+                                        w: thumbnailWidthBase * 1.75,
+                                        q: thumbnailQuality,
+                                    })} 1.75x`,
+                                ].join(", ")}
+                                type="image/webp"
+                            />
+                            <img
+                                src={getSanityImageUrl(cover, {
                                     fm: "webp",
                                     w: thumbnailWidthBase,
                                     q: thumbnailQuality,
-                                }),
-                                `${getSanityImageUrl(cover, {
-                                    fm: "webp",
-                                    w: thumbnailWidthBase * 1.25,
-                                    q: thumbnailQuality,
-                                })} 1.25x`,
-                                `${getSanityImageUrl(cover, {
-                                    fm: "webp",
-                                    w: thumbnailWidthBase * 1.5,
-                                    q: thumbnailQuality,
-                                })} 1.5x`,
-                                `${getSanityImageUrl(cover, {
-                                    fm: "webp",
-                                    w: thumbnailWidthBase * 1.75,
-                                    q: thumbnailQuality,
-                                })} 1.75x`,
-                            ].join(", ")}
-                            type="image/webp"
-                        />
-                        <img
-                            src={getSanityImageUrl(cover, {
-                                fm: "webp",
-                                w: thumbnailWidthBase,
-                                q: thumbnailQuality,
-                            })}
-                            alt={prettifiedTitle}
-                            loading={
-                                assetPriority === "high" ? undefined : "lazy"
-                            }
-                            fetchPriority={
-                                assetPriority === "high" ? "high" : undefined
-                            }
-                        />
-                    </picture>
+                                })}
+                                alt={prettifiedTitle}
+                                loading={
+                                    assetPriority === "high"
+                                        ? undefined
+                                        : "lazy"
+                                }
+                                fetchPriority={
+                                    assetPriority === "high"
+                                        ? "high"
+                                        : undefined
+                                }
+                            />
+                        </picture>
+                    </span>
 
                     {Array.isArray(tags) && tags.length > 0 && (
                         <span

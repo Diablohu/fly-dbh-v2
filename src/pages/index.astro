@@ -85,7 +85,7 @@ const footerImageFilename =
     <Block class="home-page">
         <Collection
             name="latest"
-            title="最新模拟飞行视频"
+            title="最新模拟飞行视频＆文章"
             videos={collections?.["latest"]}
             allowAssetPriorityHigh
         />
@@ -98,12 +98,12 @@ const footerImageFilename =
         )}
 
         {[
-            ["tutorials", "最新模拟飞行教学视频", "tag-tutorial"],
-            ["featured", "最新专题报道视频", "tag-featured"],
-            ["reviews", "最新测评视频", "tag-review"],
-            ["preview", "最新前瞻视频", "tag-preview"],
+            ["tutorials", "最新模拟飞行教学", "tag-tutorial"],
+            ["featured", "最新专题报道", "tag-featured"],
+            ["reviews", "最新测评", "tag-review"],
+            ["preview", "最新前瞻", "tag-preview"],
             // ["news", "新鲜事", "tag-news"],
-            ["world", "航空专题视频", "tag-world"],
+            ["world", "航空专题", "tag-world"],
         ].map(([collectionName, title, routeName]) => (
             <Collection
                 name={collectionName}
@@ -128,9 +128,9 @@ const footerImageFilename =
         ></span>
         <section class="check-more">
             <TagButton href={getVideoListPageLink()}>
-                分类浏览更多视频
+                分类浏览更多内容
             </TagButton>
-            <TagButton href={routeBase.search}>搜索视频</TagButton>
+            <TagButton href={routeBase.search}>搜索视频＆文章</TagButton>
         </section>
         <section class="check-more">
             <TagButton href={getChallengeCatalogPageLink()}>
