@@ -18,10 +18,7 @@ export type SiteConfigsType = {
 /** https://ogp.me/#types */
 export type ValidPageContentType = "video-player" | "article" | "profile";
 export type ValidVideoSourceType =
-    | "bilibili"
-    | "youtube"
-    | "douyin"
-    | "xiaohongshu";
+    "bilibili" | "youtube" | "douyin" | "xiaohongshu";
 export type ValidColorSchemeType = "dark" | "light";
 export type ValidContentListAutoLoadMoreType = "0" | "1";
 export type ValidVideoItemShowPlatformLinksOnHoverType = "0" | "1";
@@ -124,6 +121,7 @@ export type VideoItemType = {
     embedded: {
         [platform in ValidVideoSourceType]?: string;
     };
+    updates?: { date: string; content: string }[];
 
     aircraft_families: {
         _id: string;
@@ -181,10 +179,7 @@ export type VideoItemType = {
 export type ChallengeDifficultyType = 1 | 3 | 5 | 7;
 export type ChallengeListSortType = "latest" | "difficulty";
 export type ChallengeListCatalogType =
-    | "latest"
-    | "filter"
-    | "wip"
-    | AircraftTypes;
+    "latest" | "filter" | "wip" | AircraftTypes;
 export type ChallengeListQueryConditionType = {
     from: number;
     length: number;

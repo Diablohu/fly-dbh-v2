@@ -32,6 +32,7 @@ const fetchProjections = `{
     sources,
     links,
     embedded,
+    updates,
     'aircraft_families': aircraft_families[]->{
         _id,
         'slug': slug.current,
@@ -114,6 +115,16 @@ const actions = {
                                 throw err;
                             }
                             res[0].cover = resolveAssetPath(res[0].cover);
+
+                            // 排序 `updates` 字段，按时间倒序排列，最新条目在前
+                            if (Array.isArray(res[0].updates)) {
+                                res[0].updates = res[0].updates.sort((a, b) => {
+                                    return (
+                                        new Date(b.date).getTime() -
+                                        new Date(a.date).getTime()
+                                    );
+                                });
+                            }
                             return res;
                         },
                         cache: {

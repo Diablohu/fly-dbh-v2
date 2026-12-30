@@ -81,8 +81,9 @@ const relatedChallenges = video.aerodromes
             embedded={video.embedded}
             title={video.title}
             cover={video.cover}
-            defaultVideoSource={Astro.cookies.get(VIDEO_SOURCE)
-                ?.value as ValidVideoSourceType}
+            defaultVideoSource={
+                Astro.cookies.get(VIDEO_SOURCE)?.value as ValidVideoSourceType
+            }
             client:load
         />
     </section>
@@ -90,178 +91,173 @@ const relatedChallenges = video.aerodromes
         <section class="infos infos-container">
             <section class="title">
                 <section class="tags">
-                    {
-                        video.tags?.map(({ _id, slug, name }) => (
-                            <TagButton
-                                href={getVideoListPageLink("tag", slug || _id)}
-                            >
-                                {name}
-                            </TagButton>
-                        ))
-                    }
+                    {video.tags?.map(({ _id, slug, name }) => (
+                        <TagButton
+                            href={getVideoListPageLink("tag", slug || _id)}
+                        >
+                            {name}
+                        </TagButton>
+                    ))}
                 </section>
                 <h1>{prettifyTitle(video.title)}</h1>
                 <section class="release">
-                    {
-                        dayjs(new Date(video.release)).format(
-                            `YYYY年M月D日 HH:mm`,
-                        )
-                    }
+                    {dayjs(new Date(video.release)).format(
+                        `YYYY年M月D日 HH:mm`,
+                    )}
                 </section>
                 <SelectPlatform
                     client:idle
-                    defaultVideoSource={Astro.cookies.get(VIDEO_SOURCE)
-                        ?.value as ValidVideoSourceType}
+                    defaultVideoSource={
+                        Astro.cookies.get(VIDEO_SOURCE)
+                            ?.value as ValidVideoSourceType
+                    }
                     links={video.links}
                 />
             </section>
 
             <section class="description markdown-container">
+                {Array.isArray(video.updates) &&
+                    video.updates.map(({ date, content }) => (
+                        <>
+                            <p>
+                                📢UPDATE {dayjs(date).format("YYYY / MM / DD")}
+                                📢
+                            </p>
+                            <p>{content}</p>
+                            <hr />
+                        </>
+                    ))}
                 <Markdown src={video.description} />
             </section>
 
             <section class="relations">
-                {
-                    (
+                {(
+                    [
+                        // [
+                        //     "",
+                        //     video.tags?.map(({ _id, slug, name }) => ({
+                        //         name,
+                        //         route: getVideoListPageLink(
+                        //             "tag",
+                        //             slug || _id
+                        //         ),
+                        //     })),
+                        // ],
                         [
-                            // [
-                            //     "",
-                            //     video.tags?.map(({ _id, slug, name }) => ({
-                            //         name,
-                            //         route: getVideoListPageLink(
-                            //             "tag",
-                            //             slug || _id
-                            //         ),
-                            //     })),
-                            // ],
-                            [
-                                getVideoListPageTypeInfo("aircraftFamily").name,
-                                video.aircraft_families?.map((item) =>
-                                    getVideoCategoryInfoFromRawTypeData(
-                                        "aircraftFamily",
-                                        item,
-                                    ),
+                            getVideoListPageTypeInfo("aircraftFamily").name,
+                            video.aircraft_families?.map((item) =>
+                                getVideoCategoryInfoFromRawTypeData(
+                                    "aircraftFamily",
+                                    item,
                                 ),
-                            ],
-                            [
-                                getVideoListPageTypeInfo(
-                                    "aircraftOnboardDevice",
-                                ).name,
-                                video.aircraft_onboard_devices?.map((item) =>
-                                    getVideoCategoryInfoFromRawTypeData(
-                                        "aircraftOnboardDevice",
-                                        item,
-                                    ),
-                                ),
-                            ],
-                            [
-                                getVideoListPageTypeInfo("aerodrome").name,
-                                video.aerodromes?.map((item) =>
-                                    getVideoCategoryInfoFromRawTypeData(
-                                        "aerodrome",
-                                        item,
-                                    ),
-                                ),
-                            ],
-                            [
-                                getVideoListPageTypeInfo("developer").name,
-                                video.developers?.map((item) =>
-                                    getVideoCategoryInfoFromRawTypeData(
-                                        "developer",
-                                        item,
-                                    ),
-                                ),
-                            ],
-                            [
-                                getVideoListPageTypeInfo("platform").name,
-                                video.games?.map((item) =>
-                                    getVideoCategoryInfoFromRawTypeData(
-                                        "platform",
-                                        item,
-                                    ),
-                                ),
-                            ],
-                            [
-                                getVideoListPageTypeInfo("platformUpdate").name,
-                                video.game_updates?.map((item) =>
-                                    getVideoCategoryInfoFromRawTypeData(
-                                        "platformUpdate",
-                                        item,
-                                    ),
-                                ),
-                            ],
-                            [
-                                getVideoListPageTypeInfo("event").name,
-                                video.events?.map((item) =>
-                                    getVideoCategoryInfoFromRawTypeData(
-                                        "event",
-                                        item,
-                                    ),
-                                ),
-                            ],
-                        ] as [string, CategoryInfoType[]][]
-                    ).map(
-                        ([relationName, tags]) =>
-                            Array.isArray(tags) &&
-                            tags.length > 0 && (
-                                <dl class="relation">
-                                    {relationName && (
-                                        <dt>相关{relationName}</dt>
-                                    )}
-                                    <dd class="tags">
-                                        {tags?.map(
-                                            ({
-                                                prefix,
-                                                name,
-                                                suffix,
-                                                route,
-                                            }) => (
-                                                <TagButton
-                                                    href={route}
-                                                    prefix={prefix}
-                                                >
-                                                    {name}
-                                                    {suffix
-                                                        ? ` (${suffix})`
-                                                        : ""}
-                                                </TagButton>
-                                            ),
-                                        )}
-                                    </dd>
-                                </dl>
                             ),
-                    )
-                }
+                        ],
+                        [
+                            getVideoListPageTypeInfo("aircraftOnboardDevice")
+                                .name,
+                            video.aircraft_onboard_devices?.map((item) =>
+                                getVideoCategoryInfoFromRawTypeData(
+                                    "aircraftOnboardDevice",
+                                    item,
+                                ),
+                            ),
+                        ],
+                        [
+                            getVideoListPageTypeInfo("aerodrome").name,
+                            video.aerodromes?.map((item) =>
+                                getVideoCategoryInfoFromRawTypeData(
+                                    "aerodrome",
+                                    item,
+                                ),
+                            ),
+                        ],
+                        [
+                            getVideoListPageTypeInfo("developer").name,
+                            video.developers?.map((item) =>
+                                getVideoCategoryInfoFromRawTypeData(
+                                    "developer",
+                                    item,
+                                ),
+                            ),
+                        ],
+                        [
+                            getVideoListPageTypeInfo("platform").name,
+                            video.games?.map((item) =>
+                                getVideoCategoryInfoFromRawTypeData(
+                                    "platform",
+                                    item,
+                                ),
+                            ),
+                        ],
+                        [
+                            getVideoListPageTypeInfo("platformUpdate").name,
+                            video.game_updates?.map((item) =>
+                                getVideoCategoryInfoFromRawTypeData(
+                                    "platformUpdate",
+                                    item,
+                                ),
+                            ),
+                        ],
+                        [
+                            getVideoListPageTypeInfo("event").name,
+                            video.events?.map((item) =>
+                                getVideoCategoryInfoFromRawTypeData(
+                                    "event",
+                                    item,
+                                ),
+                            ),
+                        ],
+                    ] as [string, CategoryInfoType[]][]
+                ).map(
+                    ([relationName, tags]) =>
+                        Array.isArray(tags) &&
+                        tags.length > 0 && (
+                            <dl class="relation">
+                                {relationName && <dt>相关{relationName}</dt>}
+                                <dd class="tags">
+                                    {tags?.map(
+                                        ({ prefix, name, suffix, route }) => (
+                                            <TagButton
+                                                href={route}
+                                                prefix={prefix}
+                                            >
+                                                {name}
+                                                {suffix ? ` (${suffix})` : ""}
+                                            </TagButton>
+                                        ),
+                                    )}
+                                </dd>
+                            </dl>
+                        ),
+                )}
             </section>
 
             <section class="links">
                 <dl>
                     <dt>参与讨论</dt>
-                    {
-                        (
-                            Object.entries(video.links) as [
-                                ValidVideoSourceType,
-                                string,
-                            ][]
-                        ).map(([platform, url]) => {
-                            if (!url) return null;
-                            const thisPlatform = videoPlatforms.find(
-                                ({ name }) => name === platform,
-                            );
-                            if (!thisPlatform) return null;
-                            return (
-                                <dd>
-                                    <a
-                                        href={url}
-                                        target="_blank"
-                                        rel="nofollow noopener noreferrer external"
-                                        data-platform={thisPlatform.name}
-                                        set:html={`${thisPlatform.iconHtml}${thisPlatform.title}评论区`}
-                                    />
-                                </dd>
-                            );
-                        })
-                    }
+                    {(
+                        Object.entries(video.links) as [
+                            ValidVideoSourceType,
+                            string,
+                        ][]
+                    ).map(([platform, url]) => {
+                        if (!url) return null;
+                        const thisPlatform = videoPlatforms.find(
+                            ({ name }) => name === platform,
+                        );
+                        if (!thisPlatform) return null;
+                        return (
+                            <dd>
+                                <a
+                                    href={url}
+                                    target="_blank"
+                                    rel="nofollow noopener noreferrer external"
+                                    data-platform={thisPlatform.name}
+                                    set:html={`${thisPlatform.iconHtml}${thisPlatform.title}评论区`}
+                                />
+                            </dd>
+                        );
+                    })}
                     <dd>
                         <a
                             href="https://qun.fly-dbh.com"
@@ -274,33 +270,28 @@ const relatedChallenges = video.aerodromes
                 </dl>
             </section>
 
-            {
-                !!video.sources && (
-                    <section class="sources">
-                        <dl>
-                            <dt>参考资料</dt>
-                            <dd class="markdown-container">
-                                <Markdown src={video.sources} />
-                            </dd>
-                        </dl>
-                    </section>
-                )
-            }
-        </section>
-
-        {
-            Array.isArray(relatedChallenges) &&
-                relatedChallenges.length > 0 && (
-                    <dl class="infos more-contents">
-                        <dt>相关机场的着陆挑战</dt>
-                        <dd class="challenges">
-                            {relatedChallenges.map((item) => (
-                                <ChallengeItem item={item} showAircraftTypes />
-                            ))}
+            {!!video.sources && (
+                <section class="sources">
+                    <dl>
+                        <dt>参考资料</dt>
+                        <dd class="markdown-container">
+                            <Markdown src={video.sources} />
                         </dd>
                     </dl>
-                )
-        }
+                </section>
+            )}
+        </section>
+
+        {Array.isArray(relatedChallenges) && relatedChallenges.length > 0 && (
+            <dl class="infos more-contents">
+                <dt>相关机场的着陆挑战</dt>
+                <dd class="challenges">
+                    {relatedChallenges.map((item) => (
+                        <ChallengeItem item={item} showAircraftTypes />
+                    ))}
+                </dd>
+            </dl>
+        )}
         <!-- TODO: More Videos (latest or related?) -->
     </Block>
 </Layout>
@@ -432,6 +423,7 @@ const relatedChallenges = video.aerodromes
         }
         & > .sources {
             grid-area: sources;
+            color: var(--text-color-primary);
             :global(ul) {
                 padding-left: 1.5em;
             }
