@@ -13,6 +13,7 @@ import ChallengeItem from "@/components/challenge-item.tsx";
 
 import Updates from "@/pages/watch/_components/updates.astro";
 import Relations from "@/pages/watch/_components/relations.astro";
+import Info from "@/pages/watch/_components/info.astro";
 
 import { getArticlePageLink as _getArticlePageLink } from "@/global";
 import prettifyTitle from "@/utils/prettify-title";
@@ -96,12 +97,12 @@ TODO: Read Page
 
         <section class="infos">
             {!!article.sources && (
-                <dl class="sources">
-                    <dt>参考资料</dt>
-                    <dd class="markdown-container">
+                <Info class="sources">
+                    <Fragment slot="title">参考资料</Fragment>
+                    <section class="markdown-container">
                         <Markdown src={article.sources} />
-                    </dd>
-                </dl>
+                    </section>
+                </Info>
             )}
 
             <Relations
@@ -177,21 +178,7 @@ TODO: Read Page
 
         section.infos {
             margin: 3em auto 0 auto;
-            dl {
-                margin: 0;
-                padding: 0;
-                & > dt {
-                    // color: var(--text-color-primary);
-                    color: var(--text-color-secondary);
-                    margin: 0 0 0.3333em 0;
-                    // font-weight: bolder;
-                }
-                & > dd {
-                    margin: 0;
-                    padding: 0;
-                }
-            }
-            dl + dl {
+            :global(dl) + :global(dl) {
                 margin-top: 1.5em;
             }
             .sources {

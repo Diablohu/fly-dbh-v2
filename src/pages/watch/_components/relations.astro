@@ -2,6 +2,7 @@
 import { type VideoItemType } from "@/types";
 
 import TagButton from "@/components/tag-button.astro";
+import Info from "./info.astro";
 
 import getVideoArticleListPageTypeInfo from "@/utils/get-video-article-list-page-type-info";
 import getVideoArticleCategoryInfoFromRawTypeData, {
@@ -87,16 +88,29 @@ type Props = {
     ([relationName, tags]) =>
         Array.isArray(tags) &&
         tags.length > 0 && (
-            <dl class="relation">
-                {relationName && <dt>相关{relationName}</dt>}
-                <dd class="tags">
-                    {tags?.map(({ prefix, name, suffix, route }) => (
-                        <TagButton href={route} prefix={prefix}>
-                            {name}
-                            {suffix ? ` (${suffix})` : ""}
-                        </TagButton>
-                    ))}
-                </dd>
-            </dl>
+            <Info class="relation">
+                <Fragment slot="title">相关{relationName}</Fragment>
+                {tags?.map(({ prefix, name, suffix, route }) => (
+                    <TagButton href={route} prefix={prefix}>
+                        {name}
+                        {suffix ? ` (${suffix})` : ""}
+                    </TagButton>
+                ))}
+            </Info>
         ),
 )}
+
+<style lang="less">
+    @import "@/utils/mixins.less";
+
+    .relation {
+        & > :global(dd) {
+            margin-bottom: -0.5em;
+        }
+        a {
+            font-size: unit((13px / @base-font-size-number), em);
+            margin-right: 0.5em;
+            margin-bottom: 0.5em;
+        }
+    }
+</style>

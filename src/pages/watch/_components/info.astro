@@ -1,0 +1,44 @@
+---
+type Props = {
+    classNameTitle?: string;
+    classNameBody?: string;
+} & astroHTML.JSX.HTMLAttributes;
+
+const { classNameTitle, classNameBody, ...props } = Astro.props;
+---
+
+<dl {...props}>
+    {Astro.slots.has("title") && (
+        <dt class={classNameTitle}>
+            <slot name="title" />
+        </dt>
+    )}
+    <dd class={classNameBody}>
+        <slot />
+    </dd>
+</dl>
+
+<style lang="less">
+    @import "@/utils/mixins.less";
+
+    dl {
+        margin: 0;
+        padding: 0;
+
+        &:has(dd:empty) {
+            display: none;
+        }
+    }
+
+    dt {
+        // color: var(--text-color-primary);
+        color: var(--text-color-secondary);
+        margin: 0 0 0.3333em 0;
+        // font-weight: bolder;
+    }
+
+    dd {
+        margin: 0;
+        padding: 0;
+    }
+</style>
