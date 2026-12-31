@@ -103,7 +103,7 @@ export function generateHtmlEmbededVideo({
 }: {
     video: EmbededVideoType;
 } & astroHTML.JSX.AnchorHTMLAttributes): string {
-    const videoLinkCoverWidthBase = 300;
+    const videoLinkCoverWidthBase = 420;
     const videoLinkCoverQuality = 60;
     return `<a class="${[attributes.class, "__embeded-video"].join(
         " ",
@@ -160,7 +160,7 @@ export function generateHtmlEmbededVideoBlock({
 }: {
     video: EmbededVideoType;
 } & astroHTML.JSX.AnchorHTMLAttributes): string {
-    const videoLinkCoverWidthBase = 300;
+    const videoLinkCoverWidthBase = 420;
     const videoLinkCoverQuality = 60;
     return `<a class="${[attributes.class, "__embeded-video-block"].join(
         " ",
