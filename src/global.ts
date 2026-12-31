@@ -308,3 +308,13 @@ export const aircraftTypeStringShort: Record<AircraftTypes, string> = {
 };
 
 // #endregion
+// ============================================================================
+//
+// #region Markdown
+//
+// ============================================================================
+
+export const markdownTypeEmbededVideo = "___VIDEO_EMBEDED___";
+export const markdownTypeEmbededVideoBlock = "___VIDEO_EMBEDED_BLOCK___";
+
+// #endregion

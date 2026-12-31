@@ -46,15 +46,6 @@ if (article.slug && article.slug !== Astro.params.slug)
     return Astro.redirect(encodeURI(_getArticlePageLink(article.slug)), 301);
 
 const relatedChallenges = flatChallengesFromAerodromeList(article.aerodromes);
-
-/*
-TODO: Read Page
-
-* Sanity Document `_type`: `article`
-* Special Markdown: Ref Video
-    * `![VIDEO](cf1cde28-2e05-45f6-8cca-1f2f889816d4)`
-    * Convert into Link Markdown while fetching post data in Astro Action
-*/
 ---
 
 <Layout

@@ -31,7 +31,7 @@ export function generateHtmlImageViewer({
 
     return `<a href="${srcOriginal ?? src}" class="${[
         containerClass,
-        "image-viewer-container",
+        "__image-viewer-container",
     ].join(" ")}">${
         Array.isArray(sources)
             ? `<picture>${sources

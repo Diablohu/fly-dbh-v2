@@ -77,7 +77,8 @@ export type AerodromeItemType = {
 // #region 视频 & 文章
 
 export type VideoArticleListPageTypeAircraftFamily = "aircraftFamily";
-export type VideoArticleListPageTypeAircraftOnboardDevice = "aircraftOnboardDevice";
+export type VideoArticleListPageTypeAircraftOnboardDevice =
+    "aircraftOnboardDevice";
 
 /**
  * 视频文章列表页类型
@@ -203,6 +204,11 @@ export type ArticleItemType = Pick<
     summary: string;
     body: string;
 };
+
+export type EmbededVideoType = Pick<
+    VideoItemType,
+    "_id" | "slug" | "title" | "duration" | "cover"
+>;
 
 // #endregion
 //

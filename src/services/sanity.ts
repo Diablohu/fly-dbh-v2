@@ -32,7 +32,7 @@ export const fetch = async <
         transform?: (
             res: SanityDocument<T>[],
             query: string,
-        ) => SanityDocument<T>[];
+        ) => Promise<SanityDocument<T>[]> | SanityDocument<T>[];
         cache?: {
             key?: Parameters<typeof getCacheKey>[0];
             maxAge?: number;
@@ -54,7 +54,7 @@ export const fetch = async <
             const posts = await client.fetch<SanityDocument<T>[]>(queryString);
 
             if (typeof options?.transform === "function")
-                return options.transform(posts, queryString);
+                return await options.transform(posts, queryString);
 
             return posts;
         },

@@ -85,6 +85,7 @@ export const getCacheKey = (
         | ["video-list-info", string]
         | ["video-tag-list", string]
         | ["article-details", string]
+        | ["article-embed-video", string]
         | ["challenges-details", string]
         | ["challenges-catalog", string, { from: number; length: number }]
         | ["challenges-random", string, { index: number }]
