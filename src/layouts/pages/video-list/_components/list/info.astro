@@ -2,7 +2,7 @@
 import { actions } from "astro:actions";
 import dayjs from "@/utils/dayjs";
 
-import { type VideoListPageTypesType } from "@/types";
+import { type VideoArticleListPageTypesType } from "@/types";
 import {
     level2TagsMap,
     challengeDifficultyString,
@@ -18,10 +18,10 @@ type Props = {
     category?: string;
     title: string;
     subTitle?: string;
-    type?: VideoListPageTypesType;
+    type?: VideoArticleListPageTypesType;
     slug?: string;
     isIndex: boolean;
-    info: Awaited<ReturnType<typeof actions.videoListPage.fetchInfo>>["data"];
+    info: Awaited<ReturnType<typeof actions.videoArticleListPage.fetchInfo>>["data"];
 };
 ---
 

@@ -4,7 +4,7 @@ import { type ChallengeItemType } from "@/types";
 import { getVideoListPageLink } from "@/global";
 
 import InfoBlock from "./_info-block.astro";
-import VideoListGrid from "@/components/video-list-grid";
+import VideoArticleListGrid from "@/components/video-article-list-grid";
 
 type Props = {
     list: ChallengeItemType["videos_this_aerodrome"];
@@ -16,23 +16,21 @@ const { list, aerodromeSlug, ...props } = Astro.props;
 // TODO: more videos link on title
 ---
 
-{
-    Array.isArray(list) && list.length > 0 && (
-        <InfoBlock
-            {...props}
-            title="本机场的相关视频＆文章"
-            titleLink={getVideoListPageLink("aerodrome", aerodromeSlug)}
-        >
-            <VideoListGrid
-                type="search"
-                isIndex
-                initialList={list}
-                initialListIsComplete
-                showLoadMoreButton={false}
-            />
-        </InfoBlock>
-    )
-}
+{Array.isArray(list) && list.length > 0 && (
+    <InfoBlock
+        {...props}
+        title="本机场的相关视频＆文章"
+        titleLink={getVideoListPageLink("aerodrome", aerodromeSlug)}
+    >
+        <VideoArticleListGrid
+            type="search"
+            isIndex
+            initialList={list}
+            initialListIsComplete
+            showLoadMoreButton={false}
+        />
+    </InfoBlock>
+)}
 
 <style lang="less">
     @import "../_mixins.less";

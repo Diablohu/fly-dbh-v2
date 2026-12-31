@@ -76,20 +76,25 @@ export type AerodromeItemType = {
 //
 // #region 视频 & 文章
 
-export type VideoListPageTypeAircraftFamily = "aircraftFamily";
-export type VideoListPageTypeAircraftOnboardDevice = "aircraftOnboardDevice";
-export type VideoListPageTypesType =
+export type VideoArticleListPageTypeAircraftFamily = "aircraftFamily";
+export type VideoArticleListPageTypeAircraftOnboardDevice = "aircraftOnboardDevice";
+
+/**
+ * 视频文章列表页类型
+ * - 如：`tag` `aerodrome`
+ */
+export type VideoArticleListPageTypesType =
     | "tag"
-    | VideoListPageTypeAircraftFamily
-    | VideoListPageTypeAircraftOnboardDevice
+    | VideoArticleListPageTypeAircraftFamily
+    | VideoArticleListPageTypeAircraftOnboardDevice
     | "aerodrome"
     | "developer"
     | "platform"
     | "platformUpdate"
     | "event";
 
-export type VideoTagType = {
-    type: VideoListPageTypesType;
+export type VideoArticleTagType = {
+    type: VideoArticleListPageTypesType;
     _id: string;
     name: string;
     slug?: string;

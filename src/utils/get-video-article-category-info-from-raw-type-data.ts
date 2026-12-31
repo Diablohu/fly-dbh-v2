@@ -1,6 +1,6 @@
 import { actions } from "astro:actions";
 import dayjs from "@/utils/dayjs";
-import { type VideoListPageTypesType } from "@/types";
+import { type VideoArticleListPageTypesType } from "@/types";
 import getVideoListPageLink from "@/utils/get-video-list-page-link";
 import getGameUpdateName from "@/utils/get-game-update-name";
 
@@ -11,15 +11,15 @@ export type CategoryInfoType = {
     route: string;
 };
 
-const getVideoCategoryInfoFromRawTypeData = (
-    type: VideoListPageTypesType,
+const getVideoArticleCategoryInfoFromRawTypeData = (
+    type: VideoArticleListPageTypesType,
     raw: Omit<
         Exclude<
-            Awaited<ReturnType<typeof actions.videoListPage.fetchTags>>["data"],
+            Awaited<ReturnType<typeof actions.videoArticleListPage.fetchTags>>["data"],
             undefined
         >[0],
         "_rev" | "_type" | "_createdAt" | "_updatedAt" | "_originalId"
-    >
+    >,
 ): CategoryInfoType | undefined => {
     switch (type) {
         case "aircraftFamily":
@@ -28,7 +28,7 @@ const getVideoCategoryInfoFromRawTypeData = (
                 name: raw.name,
                 route: getVideoListPageLink(
                     "aircraftFamily",
-                    raw.slug || raw._id
+                    raw.slug || raw._id,
                 ),
             };
 
@@ -38,7 +38,7 @@ const getVideoCategoryInfoFromRawTypeData = (
                 name: raw.name,
                 route: getVideoListPageLink(
                     "aircraftOnboardDevice",
-                    raw.slug || raw._id
+                    raw.slug || raw._id,
                 ),
             };
 
@@ -77,7 +77,7 @@ const getVideoCategoryInfoFromRawTypeData = (
                     : "待定",
                 route: getVideoListPageLink(
                     "platformUpdate",
-                    raw.slug || raw._id
+                    raw.slug || raw._id,
                 ),
             };
 
@@ -91,4 +91,4 @@ const getVideoCategoryInfoFromRawTypeData = (
     return undefined;
 };
 
-export default getVideoCategoryInfoFromRawTypeData;
+export default getVideoArticleCategoryInfoFromRawTypeData;

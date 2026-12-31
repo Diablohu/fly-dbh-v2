@@ -1,7 +1,7 @@
 ---
 import { actions } from "astro:actions";
 import {
-    type VideoListPageTypesType,
+    type VideoArticleListPageTypesType,
     type ValidContentListAutoLoadMoreType,
 } from "@/types";
 import { CONTENT_LIST_AUTO_LOAD_MORE } from "@/constants/cookies";
@@ -10,21 +10,21 @@ import {
     getChallengeCatalogPageLink,
 } from "@/global";
 
-import VideoListGrid from "@/components/video-list-grid";
+import VideoArticleListGrid from "@/components/video-article-list-grid";
 import ChallengeListHorizontal from "@/components/challenge-list-horizontal.tsx";
 import Collection from "@/components/collection.astro";
 
 type FilterType = {
-    type?: VideoListPageTypesType;
+    type?: VideoArticleListPageTypesType;
     slug?: string;
 };
 type Props = FilterType & {
     isIndex: boolean;
-    info: Awaited<ReturnType<typeof actions.videoListPage.fetchInfo>>["data"];
+    info: Awaited<ReturnType<typeof actions.videoArticleListPage.fetchInfo>>["data"];
     extraFilters?: FilterType[];
 };
 const length = 20;
-const extra: Parameters<typeof actions.videoListPage.fetchList>[0]["extra"] =
+const extra: Parameters<typeof actions.videoArticleListPage.fetchList>[0]["extra"] =
     [];
 
 if (
@@ -106,7 +106,7 @@ if (
     ];
 }
 const { data, error: error } = await Astro.callAction(
-    actions.videoListPage.fetchList,
+    actions.videoArticleListPage.fetchList,
     {
         filters: requestFilters,
         from: 0,
@@ -126,141 +126,11 @@ if (error) {
 ---
 
 <section class="video-list">
-    {
-        !data ? (
-            "暂无内容"
-        ) : Astro.props.type === "aircraftFamily" ? (
-            <>
-                {Object.entries(
-                    data.list.reduce(
-                        (listByCategory, currentPost) => {
-                            // 如果 `相关航空知识` 额外类别中包含该视频
-                            // 则不在主要类别（如 `教程`）中显示
-                            if (
-                                Array.isArray(
-                                    data?.[extraAviationKnowledgeTitle],
-                                ) &&
-                                data?.[extraAviationKnowledgeTitle].some(
-                                    ({ _id }) => _id === currentPost._id,
-                                )
-                            )
-                                return listByCategory;
-
-                            if (!listByCategory[currentPost.tags[0]._id])
-                                listByCategory[currentPost.tags[0]._id] = {
-                                    name: currentPost.tags[0].name,
-                                    slug: currentPost.tags[0].slug,
-                                    list: [],
-                                };
-                            listByCategory[currentPost.tags[0]._id].list.push(
-                                currentPost,
-                            );
-                            return listByCategory;
-                        },
-                        {
-                            "a8c9106d-729d-4ef0-8856-2427033a3fb7": {
-                                name: "教程攻略",
-                                slug: "tutorial",
-                                list: [],
-                            },
-                            "04d17ab0-b28e-4132-9418-3fc2b85bbf4f": {
-                                name: "测评",
-                                slug: "review",
-                                list: [],
-                            },
-                            "acc16e01-9854-4270-9a13-1626c080a2e8": {
-                                name: "飞行实况",
-                                slug: "gameplay",
-                                list: [],
-                            },
-                        } as {
-                            [category: string]: {
-                                name: string;
-                                slug?: string;
-                                list: List;
-                            };
-                        },
-                    ),
-                )
-                    // .filter(
-                    //     ([_id, { name, list }]) =>
-                    //         Array.isArray(list) && list.length > 0
-                    // )
-                    .map(([_id, { name, list, slug }] /*, index, arr*/) => (
-                        <Fragment>
-                            {Array.isArray(list) && list.length > 0 && (
-                                <Fragment>
-                                    <h3>{name}</h3>
-                                    <VideoListGrid
-                                        type="aircraftFamily"
-                                        initialList={list}
-                                        initialListIsComplete
-                                        showLoadMoreButton={false}
-                                        tagPurpose={
-                                            slug === "review"
-                                                ? "review"
-                                                : slug === "preview"
-                                                  ? "preview"
-                                                  : undefined
-                                        }
-                                    />
-                                </Fragment>
-                            )}
-                            {/* 遍历到 `测评` 类别，追加请求结果中的 `extra` 内容 */}
-                            {slug === "review" &&
-                                extra.map(({ name }) =>
-                                    Array.isArray(data[name]) &&
-                                    data[name].length > 0 ? (
-                                        <Fragment>
-                                            <h3>{name}</h3>
-                                            <VideoListGrid
-                                                type="aircraftFamily"
-                                                initialList={
-                                                    name ===
-                                                    extraAviationKnowledgeTitle
-                                                        ? data[name]
-                                                        : data[name].filter(
-                                                              (post) =>
-                                                                  data?.[
-                                                                      extraAviationKnowledgeTitle
-                                                                  ].every(
-                                                                      ({
-                                                                          _id,
-                                                                      }) =>
-                                                                          _id !==
-                                                                          post._id,
-                                                                  ),
-                                                          )
-                                                }
-                                                initialListIsComplete
-                                                showLoadMoreButton={false}
-                                            />
-                                        </Fragment>
-                                    ) : null,
-                                )}
-                        </Fragment>
-                    ))}
-                {Array.isArray(Astro.props.info?.challenges) &&
-                    Astro.props.info.challenges.length > 0 && (
-                        <Collection
-                            class="aircraft-family-challenges"
-                            name="latest-challenges"
-                            title="适合挑战"
-                            route={getChallengeCatalogPageLink(
-                                Astro.props.info?.types?.[0],
-                            )}
-                            showMore={`更多 (${Astro.props.info?.challenge_count} 已收录)`}
-                            titleMore
-                        >
-                            <ChallengeListHorizontal
-                                client:idle
-                                challenges={Astro.props.info.challenges}
-                            />
-                        </Collection>
-                    )}
-            </>
-        ) : Astro.props.type === "aircraftOnboardDevice" ? (
-            Object.entries(
+    {!data ? (
+        "暂无内容"
+    ) : Astro.props.type === "aircraftFamily" ? (
+        <>
+            {Object.entries(
                 data.list.reduce(
                     (listByCategory, currentPost) => {
                         // 如果 `相关航空知识` 额外类别中包含该视频
@@ -276,11 +146,14 @@ if (error) {
                             return listByCategory;
 
                         if (!listByCategory[currentPost.tags[0]._id])
-                            listByCategory["OTHER"].list.push(currentPost);
-                        else
-                            listByCategory[currentPost.tags[0]._id].list.push(
-                                currentPost,
-                            );
+                            listByCategory[currentPost.tags[0]._id] = {
+                                name: currentPost.tags[0].name,
+                                slug: currentPost.tags[0].slug,
+                                list: [],
+                            };
+                        listByCategory[currentPost.tags[0]._id].list.push(
+                            currentPost,
+                        );
                         return listByCategory;
                     },
                     {
@@ -289,9 +162,14 @@ if (error) {
                             slug: "tutorial",
                             list: [],
                         },
-                        OTHER: {
-                            name: "其他视频",
-                            slug: "",
+                        "04d17ab0-b28e-4132-9418-3fc2b85bbf4f": {
+                            name: "测评",
+                            slug: "review",
+                            list: [],
+                        },
+                        "acc16e01-9854-4270-9a13-1626c080a2e8": {
+                            name: "飞行实况",
+                            slug: "gameplay",
                             list: [],
                         },
                     } as {
@@ -307,61 +185,175 @@ if (error) {
                 //     ([_id, { name, list }]) =>
                 //         Array.isArray(list) && list.length > 0
                 // )
-                .map(([_id, { name, slug, list }] /*, index, arr*/) => (
+                .map(([_id, { name, list, slug }] /*, index, arr*/) => (
                     <Fragment>
                         {Array.isArray(list) && list.length > 0 && (
                             <Fragment>
                                 <h3>{name}</h3>
-                                <VideoListGrid
+                                <VideoArticleListGrid
                                     type="aircraftFamily"
                                     initialList={list}
                                     initialListIsComplete
                                     showLoadMoreButton={false}
                                     tagPurpose={
-                                        name === "教程攻略"
-                                            ? undefined
-                                            : "latest"
+                                        slug === "review"
+                                            ? "review"
+                                            : slug === "preview"
+                                              ? "preview"
+                                              : undefined
                                     }
-                                    allowAssetPriorityHigh
                                 />
                             </Fragment>
                         )}
                         {/* 遍历到 `测评` 类别，追加请求结果中的 `extra` 内容 */}
-                        {slug === "tutorial" &&
+                        {slug === "review" &&
                             extra.map(({ name }) =>
                                 Array.isArray(data[name]) &&
                                 data[name].length > 0 ? (
                                     <Fragment>
                                         <h3>{name}</h3>
-                                        <VideoListGrid
+                                        <VideoArticleListGrid
                                             type="aircraftFamily"
-                                            initialList={data[name]}
+                                            initialList={
+                                                name ===
+                                                extraAviationKnowledgeTitle
+                                                    ? data[name]
+                                                    : data[name].filter(
+                                                          (post) =>
+                                                              data?.[
+                                                                  extraAviationKnowledgeTitle
+                                                              ].every(
+                                                                  ({ _id }) =>
+                                                                      _id !==
+                                                                      post._id,
+                                                              ),
+                                                      )
+                                            }
                                             initialListIsComplete
                                             showLoadMoreButton={false}
-                                            allowAssetPriorityHigh
                                         />
                                     </Fragment>
                                 ) : null,
                             )}
                     </Fragment>
-                ))
-        ) : (
-            <VideoListGrid
-                client:idle
-                type={Astro.props.type}
-                slug={Astro.props.slug}
-                isIndex={Astro.props.isIndex}
-                length={length}
-                initialList={data.list}
-                initialListIsComplete={data.list.length >= data.total}
-                infiniteScroll
-                defaultContentListAutoLoadMore={
-                    Astro.cookies.get(CONTENT_LIST_AUTO_LOAD_MORE)
-                        ?.value as ValidContentListAutoLoadMoreType
-                }
-            />
+                ))}
+            {Array.isArray(Astro.props.info?.challenges) &&
+                Astro.props.info.challenges.length > 0 && (
+                    <Collection
+                        class="aircraft-family-challenges"
+                        name="latest-challenges"
+                        title="适合挑战"
+                        route={getChallengeCatalogPageLink(
+                            Astro.props.info?.types?.[0],
+                        )}
+                        showMore={`更多 (${Astro.props.info?.challenge_count} 已收录)`}
+                        titleMore
+                    >
+                        <ChallengeListHorizontal
+                            client:idle
+                            challenges={Astro.props.info.challenges}
+                        />
+                    </Collection>
+                )}
+        </>
+    ) : Astro.props.type === "aircraftOnboardDevice" ? (
+        Object.entries(
+            data.list.reduce(
+                (listByCategory, currentPost) => {
+                    // 如果 `相关航空知识` 额外类别中包含该视频
+                    // 则不在主要类别（如 `教程`）中显示
+                    if (
+                        Array.isArray(data?.[extraAviationKnowledgeTitle]) &&
+                        data?.[extraAviationKnowledgeTitle].some(
+                            ({ _id }) => _id === currentPost._id,
+                        )
+                    )
+                        return listByCategory;
+
+                    if (!listByCategory[currentPost.tags[0]._id])
+                        listByCategory["OTHER"].list.push(currentPost);
+                    else
+                        listByCategory[currentPost.tags[0]._id].list.push(
+                            currentPost,
+                        );
+                    return listByCategory;
+                },
+                {
+                    "a8c9106d-729d-4ef0-8856-2427033a3fb7": {
+                        name: "教程攻略",
+                        slug: "tutorial",
+                        list: [],
+                    },
+                    OTHER: {
+                        name: "其他视频",
+                        slug: "",
+                        list: [],
+                    },
+                } as {
+                    [category: string]: {
+                        name: string;
+                        slug?: string;
+                        list: List;
+                    };
+                },
+            ),
         )
-    }
+            // .filter(
+            //     ([_id, { name, list }]) =>
+            //         Array.isArray(list) && list.length > 0
+            // )
+            .map(([_id, { name, slug, list }] /*, index, arr*/) => (
+                <Fragment>
+                    {Array.isArray(list) && list.length > 0 && (
+                        <Fragment>
+                            <h3>{name}</h3>
+                            <VideoArticleListGrid
+                                type="aircraftFamily"
+                                initialList={list}
+                                initialListIsComplete
+                                showLoadMoreButton={false}
+                                tagPurpose={
+                                    name === "教程攻略" ? undefined : "latest"
+                                }
+                                allowAssetPriorityHigh
+                            />
+                        </Fragment>
+                    )}
+                    {/* 遍历到 `测评` 类别，追加请求结果中的 `extra` 内容 */}
+                    {slug === "tutorial" &&
+                        extra.map(({ name }) =>
+                            Array.isArray(data[name]) &&
+                            data[name].length > 0 ? (
+                                <Fragment>
+                                    <h3>{name}</h3>
+                                    <VideoArticleListGrid
+                                        type="aircraftFamily"
+                                        initialList={data[name]}
+                                        initialListIsComplete
+                                        showLoadMoreButton={false}
+                                        allowAssetPriorityHigh
+                                    />
+                                </Fragment>
+                            ) : null,
+                        )}
+                </Fragment>
+            ))
+    ) : (
+        <VideoArticleListGrid
+            client:idle
+            type={Astro.props.type}
+            slug={Astro.props.slug}
+            isIndex={Astro.props.isIndex}
+            length={length}
+            initialList={data.list}
+            initialListIsComplete={data.list.length >= data.total}
+            infiniteScroll
+            defaultContentListAutoLoadMore={
+                Astro.cookies.get(CONTENT_LIST_AUTO_LOAD_MORE)
+                    ?.value as ValidContentListAutoLoadMoreType
+            }
+        />
+    )}
 </section>
 
 <style lang="less">

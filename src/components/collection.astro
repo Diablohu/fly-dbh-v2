@@ -1,8 +1,8 @@
 ---
 import { actions } from "astro:actions";
 import { type ValueOf } from "@/types";
-import VideoListHorizontal from "@/components/video-list-horizontal.tsx";
-import getVideoItemTopTags from "@/utils/get-video-item-top-tags";
+import VideoArticleListHorizontal from "@/components/video-article-list-horizontal";
+import getVideoArticleItemTopTags from "@/utils/get-video-article-item-top-tags";
 import getVideoListPageLink from "@/utils/get-video-list-page-link";
 
 type Props = {
@@ -66,9 +66,9 @@ const moreLink =
         {!videos || !Array.isArray(videos) || videos.length < 1 ? (
             <slot />
         ) : (
-            <VideoListHorizontal
+            <VideoArticleListHorizontal
                 client:idle
-                videos={videos.map((post) => ({
+                items={videos.map((post) => ({
                     _type: post._type,
                     _id: post._id,
                     slug: post.slug,
@@ -78,14 +78,14 @@ const moreLink =
                     links: post.links,
                     infos: [
                         [
-                            ...(getVideoItemTopTags(
+                            ...(getVideoArticleItemTopTags(
                                 post,
                                 name === "tutorials"
                                     ? "tutorial"
                                     : name === "reviews"
                                       ? "review"
                                       : (name as Parameters<
-                                            typeof getVideoItemTopTags
+                                            typeof getVideoArticleItemTopTags
                                         >[1]),
                             ) || []),
                             new Date(post.release),

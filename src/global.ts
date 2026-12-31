@@ -1,7 +1,7 @@
 import {
     type ValidVideoSourceType,
     type ValidContentListAutoLoadMoreType,
-    type VideoListPageTypesType,
+    type VideoArticleListPageTypesType,
     type ChallengeDifficultyType,
     type ChallengeListSortType,
     type AircraftCategoryType,
@@ -83,16 +83,16 @@ export const routeBase = {
 
 /** 生成路由: 视频列表页 */
 export function getVideoListPageLink(
-    type?: VideoListPageTypesType,
+    type?: VideoArticleListPageTypesType,
     slug?: string,
     extra?: {
-        type: VideoListPageTypesType;
+        type: VideoArticleListPageTypesType;
         slug: string;
     }[],
 ) {
     if (!type) return routeBase.videoList;
     if (!slug) return routeBase.videoList;
-    const getTypeString = (type: VideoListPageTypesType) =>
+    const getTypeString = (type: VideoArticleListPageTypesType) =>
         type === "aircraftFamily"
             ? "aircraftfamily"
             : type === "aircraftOnboardDevice"

@@ -1,6 +1,6 @@
-import { type VideoListPageTypesType } from "@/types";
+import { type VideoArticleListPageTypesType } from "@/types";
 
-const getVideoListPageTypeInfo = (t?: VideoListPageTypesType) => {
+const getVideoArticleListPageTypeInfo = (t?: VideoArticleListPageTypesType) => {
     switch (t) {
         case "tag":
             return { type: "tag", name: "类型" };
@@ -22,4 +22,4 @@ const getVideoListPageTypeInfo = (t?: VideoListPageTypesType) => {
     return { type: "", name: "" };
 };
 
-export default getVideoListPageTypeInfo;
+export default getVideoArticleListPageTypeInfo;

@@ -1,9 +1,12 @@
 ---
-import { type VideoItemType, type VideoListPageTypesType } from "@/types";
+import {
+    type VideoItemType,
+    type VideoArticleListPageTypesType,
+} from "@/types";
 
 import Collection from "@/components/collection.astro";
 import TagButton from "@/components/tag-button.astro";
-import VideoListHorizontal from "@/components/video-list-horizontal.tsx";
+import VideoArticleListHorizontal from "@/components/video-article-list-horizontal";
 
 import { urlPrefixSanityImageCdn } from "@/global";
 import getVideoListPageLink from "@/utils/get-video-list-page-link";
@@ -41,12 +44,12 @@ try {
     ).map(({ href, ...l }) => ({
         href: href
             ? getVideoListPageLink(
-                  href[0] as unknown as VideoListPageTypesType,
+                  href[0] as unknown as VideoArticleListPageTypesType,
                   href[1],
                   href[2] && href[3]
                       ? [
                             {
-                                type: href[2] as unknown as VideoListPageTypesType,
+                                type: href[2] as unknown as VideoArticleListPageTypesType,
                                 slug: href[3],
                             },
                         ]
@@ -216,7 +219,7 @@ try {
               Array.isArray(list.videos) &&
               list.videos.length > 0 ? (
                 <section
-                    class="video-list-horizontal"
+                    class="video-article-list-horizontal"
                     data-name={list.name}
                     data-area={list.area}
                 >
@@ -227,9 +230,9 @@ try {
                             list.name
                         )}
                     </strong>
-                    <VideoListHorizontal
+                    <VideoArticleListHorizontal
                         client:idle
-                        videos={list.videos.map((post) => ({
+                        items={list.videos.map((post) => ({
                             _type: post._type,
                             _id: post._id,
                             slug: post.slug,
@@ -306,7 +309,7 @@ try {
         }
 
         & > .tag-list,
-        & > .video-list-horizontal {
+        & > .video-article-list-horizontal {
             display: flex;
             flex-flow: column nowrap;
             justify-content: flex-start;
@@ -345,7 +348,7 @@ try {
             }
         }
 
-        & > .video-list-horizontal {
+        & > .video-article-list-horizontal {
             --edge-gradient-color-from: var(--collection-background-color);
         }
 

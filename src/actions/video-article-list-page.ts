@@ -3,7 +3,7 @@ import { defineAction, ActionError } from "astro:actions";
 import type { SanityDocument } from "@sanity/client";
 
 import {
-    type VideoListPageTypesType,
+    type VideoArticleListPageTypesType,
     type VideoItemType,
     type AerodromeItemType,
     type ChallengeItemType,
@@ -14,7 +14,7 @@ import { allLevel2Tags } from "@/global";
 
 import { fetch } from "@/services/sanity";
 import { transformImagePath } from "@/services/sanity-helpers";
-import getVideoListPageTypeInfo from "@/utils/get-video-list-page-type-info";
+import getVideoArticleListPageTypeInfo from "@/utils/get-video-article-list-page-type-info";
 import actionErrorHandler from "./_error-handler";
 import { E20000, E20001 } from "@/constants/error-codes";
 import { getGroqFilterBase as getChallengeGroqFilterBase } from "@/actions/challenge";
@@ -24,7 +24,7 @@ import { orderList } from "./challenge";
 
 // ============================================================================
 
-const getFilter = (type?: VideoListPageTypesType, slug?: string) => {
+const getFilter = (type?: VideoArticleListPageTypesType, slug?: string) => {
     if (!type) return "";
     switch (type) {
         case "tag": {
@@ -56,7 +56,10 @@ const getFilter = (type?: VideoListPageTypesType, slug?: string) => {
     }
     return "";
 };
-const getProjections = (type?: VideoListPageTypesType, slug?: string) => `{
+const getProjections = (
+    type?: VideoArticleListPageTypesType,
+    slug?: string,
+) => `{
     _type,
     _id,
     'slug': slug.current,
@@ -94,15 +97,15 @@ const getProjections = (type?: VideoListPageTypesType, slug?: string) => `{
               : ""
     }
 }`;
-type ReturnVideoItemType = Partial<VideoItemType> &
+type ReturnItemType = Partial<VideoItemType> &
     Pick<VideoItemType, "_id" | "title" | "release" | "cover" | "tags"> &
     VideoOrArticleItemType;
 export type ResponseDataType = {
-    list: ReturnVideoItemType[];
+    list: ReturnItemType[];
     total: number;
     page: number;
 } & {
-    [extra: string]: ReturnVideoItemType[];
+    [extra: string]: ReturnItemType[];
 };
 
 // ============================================================================
@@ -111,7 +114,7 @@ const actions = {
     fetchList: defineAction({
         input: z.custom<{
             filters?: {
-                type: VideoListPageTypesType;
+                type: VideoArticleListPageTypesType;
                 slug: string;
             }[];
             from?: number;
@@ -181,7 +184,7 @@ ${extra.map(({ name, query }) => `'${name}' : ${query},`).join("\n")}
                             // const maxPage = Math.ceil(r.total / length);
                             // console.log(r.total, from, length, maxPage);
                             r.page = Math.floor(from / length) + 1;
-                            return r as unknown as SanityDocument<ReturnVideoItemType>[];
+                            return r as unknown as SanityDocument<ReturnItemType>[];
                         },
                         cache: {
                             key: [
@@ -205,12 +208,12 @@ ${extra.map(({ name, query }) => `'${name}' : ${query},`).join("\n")}
             type: z.string(),
             slug: z.string(),
         }) as z.ZodType<{
-            type: VideoListPageTypesType;
+            type: VideoArticleListPageTypesType;
             slug: string;
         }>,
         handler: async ({ type, slug: cmsIdOrSlug }, context) => {
             try {
-                const info = getVideoListPageTypeInfo(type);
+                const info = getVideoArticleListPageTypeInfo(type);
                 const res = (
                     await fetch(
                         `*[_type == "${info.type}" && ("${cmsIdOrSlug}" == slug.current || "${cmsIdOrSlug}" == _id)]{
@@ -405,7 +408,7 @@ ${
         input: z.object({
             type: z.string().optional(),
         }) as z.ZodType<{
-            type?: VideoListPageTypesType | "tagSubCategory";
+            type?: VideoArticleListPageTypesType | "tagSubCategory";
         }>,
         handler: async ({ type }, context) => {
             try {
@@ -413,7 +416,7 @@ ${
                     ? "tag"
                     : type === "tagSubCategory"
                       ? "tag"
-                      : getVideoListPageTypeInfo(type).type;
+                      : getVideoArticleListPageTypeInfo(type).type;
                 return await fetch<{
                     _id: string;
                     slug?: string;

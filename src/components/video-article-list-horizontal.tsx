@@ -1,8 +1,8 @@
 import { memo, type FC } from "react";
 
-import VideoItem, {
-    type Props as VideoItemProps,
-} from "@/components/video-item";
+import VideoArticleItem, {
+    type Props as VideoArticleItemProps,
+} from "@/components/video-article-item";
 
 import ListContainerHorizontal, {
     classNameItem,
@@ -10,14 +10,14 @@ import ListContainerHorizontal, {
 
 // ============================================================================
 
-const VideoListHorizontal: FC<{
-    videos: VideoItemProps[];
+const VideoArticleListHorizontal: FC<{
+    items: VideoArticleItemProps[];
     showMore?: boolean;
     allowAssetPriorityHigh?: boolean;
-}> = ({ videos, showMore, allowAssetPriorityHigh = false }) => (
+}> = ({ items, showMore, allowAssetPriorityHigh = false }) => (
     <ListContainerHorizontal showMore={showMore} isVideoList>
-        {videos.map((v, index) => (
-            <VideoItem
+        {items.map((v, index) => (
+            <VideoArticleItem
                 key={v._id}
                 className={classNameItem}
                 assetPriority={
@@ -29,4 +29,4 @@ const VideoListHorizontal: FC<{
     </ListContainerHorizontal>
 );
 
-export default memo(VideoListHorizontal);
+export default memo(VideoArticleListHorizontal);

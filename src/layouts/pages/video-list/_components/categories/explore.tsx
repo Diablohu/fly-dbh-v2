@@ -10,13 +10,13 @@ import {
 } from "react";
 import classNames from "classnames";
 
-import { type VideoListPageTypesType } from "@/types";
+import { type VideoArticleListPageTypesType } from "@/types";
 
 import { videoListPageCategories as debug } from "@/utils/log";
 import getVideoListPageLink from "@/utils/get-video-list-page-link";
-import getVideoCategoryInfoFromRawTypeData, {
+import getVideoArticleCategoryInfoFromRawTypeData, {
     type CategoryInfoType,
-} from "@/utils/get-video-category-info-from-raw-type-data";
+} from "@/utils/get-video-article-category-info-from-raw-type-data";
 
 import Menu, { MenuBlockItem } from "@/components/menu";
 
@@ -30,9 +30,9 @@ type StatusType = "ready" | "loading" | "complete" | "error";
 
 const Explore: FC<
     Pick<HTMLAttributes<HTMLSpanElement>, "children"> & {
-        type: VideoListPageTypesType;
+        type: VideoArticleListPageTypesType;
         title: string;
-        listType?: VideoListPageTypesType;
+        listType?: VideoArticleListPageTypesType;
         listSlug?: string;
     }
 > = ({ children, type, title, listType, listSlug }) => {
@@ -71,7 +71,7 @@ const Explore: FC<
 
         setStatus("loading");
 
-        actions.videoListPage
+        actions.videoArticleListPage
             .fetchTags({
                 type: type === "tag" ? "tagSubCategory" : type,
             })
@@ -97,7 +97,7 @@ const Explore: FC<
                                           listSlug === item.slug,
                                   }
                                 : {
-                                      ...getVideoCategoryInfoFromRawTypeData(
+                                      ...getVideoArticleCategoryInfoFromRawTypeData(
                                           type,
                                           item,
                                       ),

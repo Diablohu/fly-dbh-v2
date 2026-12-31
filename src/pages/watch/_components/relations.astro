@@ -1,0 +1,102 @@
+---
+import { type VideoItemType } from "@/types";
+
+import TagButton from "@/components/tag-button.astro";
+
+import getVideoArticleListPageTypeInfo from "@/utils/get-video-article-list-page-type-info";
+import getVideoArticleCategoryInfoFromRawTypeData, {
+    type CategoryInfoType,
+} from "@/utils/get-video-article-category-info-from-raw-type-data";
+
+type Props = {
+    aircraftFamilies?: VideoItemType["aircraft_families"];
+    aircraftOnboardDevices?: VideoItemType["aircraft_onboard_devices"];
+    aerodromes?: VideoItemType["aerodromes"];
+    developers?: VideoItemType["developers"];
+    games?: VideoItemType["games"];
+    gameUpdates?: VideoItemType["game_updates"];
+    events?: VideoItemType["events"];
+};
+---
+
+{(
+    [
+        // [
+        //     "",
+        //     Astro.props.item.tags?.map(({ _id, slug, name }) => ({
+        //         name,
+        //         route: getVideoListPageLink(
+        //             "tag",
+        //             slug || _id
+        //         ),
+        //     })),
+        // ],
+        [
+            getVideoArticleListPageTypeInfo("aircraftFamily").name,
+            Astro.props.aircraftFamilies?.map((item) =>
+                getVideoArticleCategoryInfoFromRawTypeData(
+                    "aircraftFamily",
+                    item,
+                ),
+            ),
+        ],
+        [
+            getVideoArticleListPageTypeInfo("aircraftOnboardDevice").name,
+            Astro.props.aircraftOnboardDevices?.map((item) =>
+                getVideoArticleCategoryInfoFromRawTypeData(
+                    "aircraftOnboardDevice",
+                    item,
+                ),
+            ),
+        ],
+        [
+            getVideoArticleListPageTypeInfo("aerodrome").name,
+            Astro.props.aerodromes?.map((item) =>
+                getVideoArticleCategoryInfoFromRawTypeData("aerodrome", item),
+            ),
+        ],
+        [
+            getVideoArticleListPageTypeInfo("developer").name,
+            Astro.props.developers?.map((item) =>
+                getVideoArticleCategoryInfoFromRawTypeData("developer", item),
+            ),
+        ],
+        [
+            getVideoArticleListPageTypeInfo("platform").name,
+            Astro.props.games?.map((item) =>
+                getVideoArticleCategoryInfoFromRawTypeData("platform", item),
+            ),
+        ],
+        [
+            getVideoArticleListPageTypeInfo("platformUpdate").name,
+            Astro.props.gameUpdates?.map((item) =>
+                getVideoArticleCategoryInfoFromRawTypeData(
+                    "platformUpdate",
+                    item,
+                ),
+            ),
+        ],
+        [
+            getVideoArticleListPageTypeInfo("event").name,
+            Astro.props.events?.map((item) =>
+                getVideoArticleCategoryInfoFromRawTypeData("event", item),
+            ),
+        ],
+    ] as [string, CategoryInfoType[]][]
+).map(
+    ([relationName, tags]) =>
+        Array.isArray(tags) &&
+        tags.length > 0 && (
+            <dl class="relation">
+                {relationName && <dt>相关{relationName}</dt>}
+                <dd class="tags">
+                    {tags?.map(({ prefix, name, suffix, route }) => (
+                        <TagButton href={route} prefix={prefix}>
+                            {name}
+                            {suffix ? ` (${suffix})` : ""}
+                        </TagButton>
+                    ))}
+                </dd>
+            </dl>
+        ),
+)}

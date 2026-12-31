@@ -1,8 +1,8 @@
 import type { SanityDocument } from "@sanity/client";
 
 import {
-    type VideoListPageTypeAircraftFamily,
-    type VideoListPageTypeAircraftOnboardDevice,
+    type VideoArticleListPageTypeAircraftFamily,
+    type VideoArticleListPageTypeAircraftOnboardDevice,
     type VideoItemType,
 } from "@/types";
 import { extraAviationKnowledgeTitle } from "@/global";
@@ -20,8 +20,8 @@ function fetchAllTutorialVideosForSubject<T extends Partial<VideoItemType>>(
     subject: {
         _id: string;
         type:
-            | VideoListPageTypeAircraftFamily
-            | VideoListPageTypeAircraftOnboardDevice;
+            | VideoArticleListPageTypeAircraftFamily
+            | VideoArticleListPageTypeAircraftOnboardDevice;
         onboardDevices?: {
             _id: string;
             label: string;
@@ -35,7 +35,7 @@ function fetchAllTutorialVideosForSubject<T extends Partial<VideoItemType>>(
     settings: {
         projection?: string;
         order?: string;
-    } = {}
+    } = {},
 ) {
     type ReturnType = {
         [type: string]: SanityDocument<T>[];
@@ -79,7 +79,7 @@ function fetchAllTutorialVideosForSubject<T extends Partial<VideoItemType>>(
         toQuery.push({
             name: extraAviationKnowledgeTitle,
             query: getGorq(
-                `[${subject.aircraftTags.map((_id) => `"${_id}"`).join(",")}]`
+                `[${subject.aircraftTags.map((_id) => `"${_id}"`).join(",")}]`,
             ),
         });
     }
@@ -115,8 +115,8 @@ function fetchAllTutorialVideosForSubject<T extends Partial<VideoItemType>>(
                     if (type !== extraAviationKnowledgeTitle) {
                         list[type] = posts.filter((post) =>
                             list[extraAviationKnowledgeTitle].every(
-                                ({ _id }) => _id !== post._id
-                            )
+                                ({ _id }) => _id !== post._id,
+                            ),
                         );
                     }
                 }
@@ -132,7 +132,7 @@ function fetchAllTutorialVideosForSubject<T extends Partial<VideoItemType>>(
 
                 return res;
             },
-        }
+        },
     ) as unknown as Promise<ReturnType>;
 }
 

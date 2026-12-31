@@ -7,22 +7,22 @@ import {
 } from "react";
 import { actions } from "astro:actions";
 import {
-    type VideoListPageTypesType,
+    type VideoArticleListPageTypesType,
     type VideoItemType,
     type VideoOrArticleItemType,
 } from "@/types";
 
 import ListContainerGrid from "@/components/list-container-grid";
-import VideoItem from "@/components/video-item";
+import VideoArticleItem from "@/components/video-article-item";
 
-import getVideoItemTopTags from "@/utils/get-video-item-top-tags";
+import getVideoArticleItemTopTags from "@/utils/get-video-article-item-top-tags";
 
 // ============================================================================
 
 const ListContainer = ListContainerGrid<
     ItemType,
     | Awaited<ReturnType<typeof actions.search.query>>["data"]
-    | Awaited<ReturnType<typeof actions.videoListPage.fetchList>>["data"]
+    | Awaited<ReturnType<typeof actions.videoArticleListPage.fetchList>>["data"]
 >;
 
 // ============================================================================
@@ -31,7 +31,7 @@ type ItemType = Partial<Omit<VideoItemType, "_type">> &
     Pick<VideoItemType, "_id" | "title" | "release" | "cover"> &
     VideoOrArticleItemType;
 type Props = {
-    type?: VideoListPageTypesType | "search";
+    type?: VideoArticleListPageTypesType | "search";
     slug?: string;
     /**
      * 当前是否是“首页”型
@@ -47,7 +47,7 @@ type Props = {
     /**
      * **强制** 指定是否显示标签，如果显示，确定显示的“目的”类型
      */
-    tagPurpose?: Parameters<typeof getVideoItemTopTags>[1];
+    tagPurpose?: Parameters<typeof getVideoArticleItemTopTags>[1];
     /**
      * 优先级设置：对于列表中的前 N 个条目，使用更高优先级的资源加载（如封面图）
      * - 如果传入 `true`，默认 N 值为 10
@@ -64,7 +64,7 @@ type Props = {
 
 // ============================================================================
 
-const VideoListGrid: FC<Props> = ({
+const VideoArticleListGrid: FC<Props> = ({
     type,
     slug,
     isIndex: _isIndex,
@@ -83,7 +83,7 @@ const VideoListGrid: FC<Props> = ({
         typeof defaultContentListAutoLoadMore === "undefined"
     ) {
         throw new Error(
-            `Props "defaultContentListAutoLoadMore" is required for React Component "VideoListGrid"`,
+            `Props "defaultContentListAutoLoadMore" is required for React Component "VideoArticleListGrid"`,
         );
     }
 
@@ -105,7 +105,7 @@ const VideoListGrid: FC<Props> = ({
                           from,
                           length,
                       })
-                    : actions.videoListPage.fetchList({
+                    : actions.videoArticleListPage.fetchList({
                           filters:
                               type && slug
                                   ? [
@@ -126,48 +126,48 @@ const VideoListGrid: FC<Props> = ({
     /**
      * 获取要显示的“标签”
      *  - 根据列表类型 `type` 和 `slug` 属性，以及 `tagPurpose` 属性决定
-     *  - 基于 `getVideoItemTopTags` 工具函数
+     *  - 基于 `getVideoArticleItemTopTags` 工具函数
      */
     const getTags = useCallback(
         (post: (typeof initialList)[0]) => {
             if (tagPurpose && ["latest", "search-result"].includes(tagPurpose))
-                return getVideoItemTopTags(post, tagPurpose);
-            if (isIndex) return getVideoItemTopTags(post, "latest");
+                return getVideoArticleItemTopTags(post, tagPurpose);
+            if (isIndex) return getVideoArticleItemTopTags(post, "latest");
             else if (
                 tagPurpose === "news" ||
                 (type === "tag" && slug === "news")
             )
-                return getVideoItemTopTags(post, "news");
+                return getVideoArticleItemTopTags(post, "news");
             else if (
                 tagPurpose === "tutorial" ||
                 (type === "tag" && slug === "tutorial")
             )
-                return getVideoItemTopTags(post, "tutorial");
+                return getVideoArticleItemTopTags(post, "tutorial");
             else if (
                 tagPurpose === "review" ||
                 (type === "tag" && slug === "review")
             )
-                return getVideoItemTopTags(post, "review");
+                return getVideoArticleItemTopTags(post, "review");
             else if (
                 tagPurpose === "preview" ||
                 (type === "tag" && slug === "preview")
             )
-                return getVideoItemTopTags(post, "preview");
+                return getVideoArticleItemTopTags(post, "preview");
             else if (
                 tagPurpose === "world" ||
                 (type === "tag" && slug === "world")
             )
-                return getVideoItemTopTags(post, "world");
+                return getVideoArticleItemTopTags(post, "world");
             else if (
                 tagPurpose === "chat" ||
                 (type === "tag" && slug === "chat")
             )
-                return getVideoItemTopTags(post, "chat");
+                return getVideoArticleItemTopTags(post, "chat");
             else if (
                 tagPurpose === "short" ||
                 (type === "tag" && slug === "short")
             )
-                return getVideoItemTopTags(post, "short");
+                return getVideoArticleItemTopTags(post, "short");
             else if (
                 [
                     "aerodrome",
@@ -178,7 +178,7 @@ const VideoListGrid: FC<Props> = ({
                 ].includes(type || "") ||
                 (type === "tag" && slug === "fun")
             )
-                return getVideoItemTopTags(post, "latest");
+                return getVideoArticleItemTopTags(post, "latest");
 
             return undefined;
         },
@@ -190,7 +190,7 @@ const VideoListGrid: FC<Props> = ({
     >(
         () => (post) => {
             return (
-                <VideoItem
+                <VideoArticleItem
                     _type={post._type}
                     _id={post._id}
                     slug={post.slug}
@@ -229,4 +229,4 @@ const VideoListGrid: FC<Props> = ({
     );
 };
 
-export default memo(VideoListGrid);
+export default memo(VideoArticleListGrid);

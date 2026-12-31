@@ -16,7 +16,7 @@ import { type ValidContentListAutoLoadMoreType } from "@/types";
 
 import { search as logSearch } from "@/utils/log";
 
-import VideoListGrid from "@/components/video-list-grid";
+import VideoArticleListGrid from "@/components/video-article-list-grid";
 import ChallengeListGrid from "@/components/challenge-list-grid";
 import TagButton from "@/components/tag-button";
 import iconSearch from "@/assets/svg-symbols/search.svg?raw";
@@ -210,7 +210,7 @@ const Results: FC<{
                                 .map(([type, list]) => (
                                     <Fragment key={type}>
                                         <h4>{type}</h4>
-                                        <VideoListGrid
+                                        <VideoArticleListGrid
                                             type="aircraftFamily"
                                             initialList={list}
                                             initialListIsComplete
@@ -314,7 +314,7 @@ const Results: FC<{
                             </h3>
                         </dt>
                         <dd>
-                            <VideoListGrid
+                            <VideoArticleListGrid
                                 type="search"
                                 slug={keyword}
                                 initialList={results.list}

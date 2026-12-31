@@ -10,7 +10,7 @@ import classNames from "classnames";
 
 import { getVideoPageLink, getArticlePageLink } from "@/global";
 import {
-    type VideoTagType,
+    type VideoArticleTagType,
     type VideoItemType,
     type VideoOrArticleItemType,
 } from "@/types";
@@ -23,16 +23,16 @@ import getSanityImageUrl from "@/utils/get-sanity-image-url";
 import Symbol from "@/components/symbol";
 // import DotsVerticalSvg from "@/assets/svg-symbols/dots-vertical.svg?raw";
 
-import styles from "./video-item.module.less";
+import styles from "./video-article-item.module.less";
 
 // ============================================================================
 
 export type Props = Pick<Required<VideoItemType>, "_id" | "title" | "cover"> &
     Pick<Partial<VideoItemType>, "slug" | "duration" | "links"> &
     VideoOrArticleItemType & {
-        tags?: Array<VideoTagType | string>;
+        tags?: Array<VideoArticleTagType | string>;
         infos?: (
-            string | Date | VideoTagType | Array<string | Date | VideoTagType>
+            string | Date | VideoArticleTagType | Array<string | Date | VideoArticleTagType>
         )[];
         /**
          * 是否优先显示媒体资源
@@ -46,7 +46,7 @@ const thumbnailQuality = 60;
 
 // ============================================================================
 
-const VideoItem: FC<Props & AnchorHTMLAttributes<HTMLAnchorElement>> & {
+const VideoArticleItem: FC<Props & AnchorHTMLAttributes<HTMLAnchorElement>> & {
     getDurationText?: (duration: number) => string;
 } = memo(
     ({
@@ -82,7 +82,7 @@ const VideoItem: FC<Props & AnchorHTMLAttributes<HTMLAnchorElement>> & {
 
         return (
             <figure
-                className={classNames([styles["video-item"], className])}
+                className={classNames([styles["video-article-item"], className])}
                 data-type={_type}
             >
                 <a
@@ -102,7 +102,7 @@ const VideoItem: FC<Props & AnchorHTMLAttributes<HTMLAnchorElement>> & {
                             _type === "article"
                                 ? "文章"
                                 : typeof duration === "number"
-                                  ? VideoItem.getDurationText?.(duration)
+                                  ? VideoArticleItem.getDurationText?.(duration)
                                   : undefined
                         }
                     >
@@ -252,7 +252,7 @@ const VideoItem: FC<Props & AnchorHTMLAttributes<HTMLAnchorElement>> & {
         );
     },
 );
-VideoItem.getDurationText = (duration: number) => {
+VideoArticleItem.getDurationText = (duration: number) => {
     const h = Math.floor(duration / (60 * 60));
     const m = Math.floor((duration - h * 60 * 60) / 60);
     return [h > 0 ? h : null, m, duration % 60]
@@ -263,4 +263,4 @@ VideoItem.getDurationText = (duration: number) => {
         .join(":");
 };
 
-export default VideoItem;
+export default VideoArticleItem;

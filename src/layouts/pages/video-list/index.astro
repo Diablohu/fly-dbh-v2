@@ -1,9 +1,9 @@
 ---
 import { actions } from "astro:actions";
 import numeral from "numeral";
-import { type VideoListPageTypesType } from "@/types";
+import { type VideoArticleListPageTypesType } from "@/types";
 
-import getVideoListPageTypeInfo from "@/utils/get-video-list-page-type-info";
+import getVideoArticleListPageTypeInfo from "@/utils/get-video-article-list-page-type-info";
 import getGameUpdateName from "@/utils/get-game-update-name";
 import getAircraftFamilyName from "@/utils/get-aircraft-family-name";
 
@@ -20,7 +20,7 @@ import logError from "@/utils/log-error";
 
 export type FilterType = {
     type?:
-        | VideoListPageTypesType
+        | VideoArticleListPageTypesType
         | "aircraftfamily"
         | "aircraftonboarddevice"
         | "platformupdate";
@@ -32,7 +32,7 @@ type Props = FilterType & {
 
 function transformTypeName(
     type: FilterType["type"],
-): VideoListPageTypesType | undefined {
+): VideoArticleListPageTypesType | undefined {
     return type === "aircraftfamily"
         ? "aircraftFamily"
         : type === "aircraftonboarddevice"
@@ -43,14 +43,14 @@ function transformTypeName(
 }
 
 const isIndex = !Astro.props.type;
-const type: VideoListPageTypesType | undefined = transformTypeName(
+const type: VideoArticleListPageTypesType | undefined = transformTypeName(
     Astro.props.type,
 );
 
 const { data: currentCategoryInfo, error } = isIndex
     ? {}
-    : await Astro.callAction(actions.videoListPage.fetchInfo, {
-          type: type as VideoListPageTypesType,
+    : await Astro.callAction(actions.videoArticleListPage.fetchInfo, {
+          type: type as VideoArticleListPageTypesType,
           slug: Astro.props.slug as Required<Props>["slug"],
       });
 if (error) {
@@ -72,7 +72,7 @@ const title = {
         ? ""
         : type === "tag"
           ? "模拟飞行视频＆文章"
-          : `模拟飞行视频＆文章 / ${getVideoListPageTypeInfo(type).name}`,
+          : `模拟飞行视频＆文章 / ${getVideoArticleListPageTypeInfo(type).name}`,
     main: isIndex
         ? "最新模拟飞行视频＆文章"
         : (type === "tag"
@@ -117,46 +117,44 @@ const title = {
 };
 ---
 
-{
-    error && error.code === "NOT_FOUND" ? (
-        <Page404 />
-    ) : (
-        <Layout
-            header
-            footer
-            title={`${title.category ? `${title.category} : ` : ""}${title.main}${title.sub ? ` (${title.sub})` : ""}`}
-            sideBar={true}
-        >
-            <section class="list">
-                <VideoListInfo
-                    category={title.category}
-                    title={title.main}
-                    subTitle={title.sub}
-                    type={type}
-                    slug={Astro.props.slug}
-                    isIndex={isIndex}
-                    info={currentCategoryInfo}
-                />
-                <VideoList
-                    type={type}
-                    slug={Astro.props.slug}
-                    isIndex={isIndex}
-                    info={currentCategoryInfo}
-                    extraFilters={Astro.props.extraFilters?.map((filter) => ({
-                        type: transformTypeName(filter.type),
-                        slug: filter.slug,
-                    }))}
-                />
-            </section>
-            <VideoCategories
-                slot="sidebar-extra-items"
+{error && error.code === "NOT_FOUND" ? (
+    <Page404 />
+) : (
+    <Layout
+        header
+        footer
+        title={`${title.category ? `${title.category} : ` : ""}${title.main}${title.sub ? ` (${title.sub})` : ""}`}
+        sideBar={true}
+    >
+        <section class="list">
+            <VideoListInfo
+                category={title.category}
+                title={title.main}
+                subTitle={title.sub}
                 type={type}
                 slug={Astro.props.slug}
                 isIndex={isIndex}
+                info={currentCategoryInfo}
             />
-        </Layout>
-    )
-}
+            <VideoList
+                type={type}
+                slug={Astro.props.slug}
+                isIndex={isIndex}
+                info={currentCategoryInfo}
+                extraFilters={Astro.props.extraFilters?.map((filter) => ({
+                    type: transformTypeName(filter.type),
+                    slug: filter.slug,
+                }))}
+            />
+        </section>
+        <VideoCategories
+            slot="sidebar-extra-items"
+            type={type}
+            slug={Astro.props.slug}
+            isIndex={isIndex}
+        />
+    </Layout>
+)}
 
 <!-- <style lang="less">
     @import "@/utils/mixins.less";

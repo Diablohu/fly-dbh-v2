@@ -4,7 +4,7 @@ import type { SanityDocument } from "@sanity/client";
 
 import {
     type VideoItemType,
-    type VideoListPageTypesType,
+    type VideoArticleListPageTypesType,
     type AerodromeCodeType,
     type ChallengeItemType,
     type VideoOrArticleItemType,
@@ -14,7 +14,7 @@ import { commonAircraftNameSuffix } from "@/global";
 import { fetch } from "@/services/sanity";
 import fetchAllTutorialVideosForSubject from "@/services/queries/fetch-all-tutorial-videos-for-subject";
 import { transformImagePath } from "@/services/sanity-helpers";
-import getVideoListPageTypeInfo from "@/utils/get-video-list-page-type-info";
+import getVideoArticleListPageTypeInfo from "@/utils/get-video-article-list-page-type-info";
 import actionErrorHandler from "./_error-handler";
 import {
     getGroqFilterBase as getChallengesGroqFilterBase,
@@ -102,7 +102,7 @@ type ResultType = {
     }>[];
 
     tutorialsForMatchedAircraftOrDevice?: {
-        type: VideoListPageTypesType;
+        type: VideoArticleListPageTypesType;
         _id: string;
         slug?: string;
         name: string;
@@ -241,7 +241,7 @@ const actions = {
                             ? // 第一页：连带查询其他内容
                               `
 'aircraftFamilies': *[
-    _type == "${getVideoListPageTypeInfo("aircraftFamily").type}" && (
+    _type == "${getVideoArticleListPageTypeInfo("aircraftFamily").type}" && (
         ${getKeywordFilter("name")} ||
         ${getKeywordFilter("aircrafts[].name")} ||
         aircrafts[].icao_code match "*${keyword}*"
@@ -263,7 +263,7 @@ const actions = {
     [0...10],
 
 'aircraftOnboardDevices': *[
-    _type == "${getVideoListPageTypeInfo("aircraftOnboardDevice").type}" && (
+    _type == "${getVideoArticleListPageTypeInfo("aircraftOnboardDevice").type}" && (
         ${getKeywordFilter("name")}
     )]
     | order( maker->icao_code asc, name asc )
@@ -373,7 +373,7 @@ const actions = {
                     if (Array.isArray(matches) && matches.length === 1) {
                         const matched = matches[0];
                         /** 匹配项目的类型 */
-                        const type: VideoListPageTypesType =
+                        const type: VideoArticleListPageTypesType =
                             "aircrafts" in matched
                                 ? "aircraftFamily"
                                 : "aircraftOnboardDevice";

@@ -11,13 +11,12 @@ import TagButton from "@/components/tag-button.astro";
 import HeroImage from "@/components/hero-image";
 import ChallengeItem from "@/components/challenge-item.tsx";
 
+import Updates from "@/pages/watch/_components/updates.astro";
+import Relations from "@/pages/watch/_components/relations.astro";
+
 import { getArticlePageLink as _getArticlePageLink } from "@/global";
 import prettifyTitle from "@/utils/prettify-title";
 import getVideoListPageLink from "@/utils/get-video-list-page-link";
-import getVideoListPageTypeInfo from "@/utils/get-video-list-page-type-info";
-import getVideoCategoryInfoFromRawTypeData, {
-    type CategoryInfoType,
-} from "@/utils/get-video-category-info-from-raw-type-data";
 import pageDataErrorHandler from "@/utils/page-data-error-handler";
 import flatChallengesFromAerodromeList from "@/utils/flat-challenges-from-aerodrome-list";
 
@@ -91,17 +90,7 @@ TODO: Read Page
         )}
 
         <ArticleContainer class="article-body markdown-container">
-            {Array.isArray(article.updates) &&
-                article.updates.map(({ date, content }) => (
-                    <>
-                        <p>
-                            📢UPDATE {dayjs(date).format("YYYY / MM / DD")}
-                            📢
-                        </p>
-                        <p>{content}</p>
-                        <hr />
-                    </>
-                ))}
+            <Updates updates={article.updates} />
             <Markdown src={article.body} />
         </ArticleContainer>
 
@@ -115,98 +104,15 @@ TODO: Read Page
                 </dl>
             )}
 
-            {(
-                [
-                    // [
-                    //     "",
-                    //     video.tags?.map(({ _id, slug, name }) => ({
-                    //         name,
-                    //         route: getVideoListPageLink(
-                    //             "tag",
-                    //             slug || _id
-                    //         ),
-                    //     })),
-                    // ],
-                    [
-                        getVideoListPageTypeInfo("aircraftFamily").name,
-                        article.aircraft_families?.map((item) =>
-                            getVideoCategoryInfoFromRawTypeData(
-                                "aircraftFamily",
-                                item,
-                            ),
-                        ),
-                    ],
-                    [
-                        getVideoListPageTypeInfo("aircraftOnboardDevice").name,
-                        article.aircraft_onboard_devices?.map((item) =>
-                            getVideoCategoryInfoFromRawTypeData(
-                                "aircraftOnboardDevice",
-                                item,
-                            ),
-                        ),
-                    ],
-                    [
-                        getVideoListPageTypeInfo("aerodrome").name,
-                        article.aerodromes?.map((item) =>
-                            getVideoCategoryInfoFromRawTypeData(
-                                "aerodrome",
-                                item,
-                            ),
-                        ),
-                    ],
-                    [
-                        getVideoListPageTypeInfo("developer").name,
-                        article.developers?.map((item) =>
-                            getVideoCategoryInfoFromRawTypeData(
-                                "developer",
-                                item,
-                            ),
-                        ),
-                    ],
-                    [
-                        getVideoListPageTypeInfo("platform").name,
-                        article.games?.map((item) =>
-                            getVideoCategoryInfoFromRawTypeData(
-                                "platform",
-                                item,
-                            ),
-                        ),
-                    ],
-                    [
-                        getVideoListPageTypeInfo("platformUpdate").name,
-                        article.game_updates?.map((item) =>
-                            getVideoCategoryInfoFromRawTypeData(
-                                "platformUpdate",
-                                item,
-                            ),
-                        ),
-                    ],
-                    [
-                        getVideoListPageTypeInfo("event").name,
-                        article.events?.map((item) =>
-                            getVideoCategoryInfoFromRawTypeData("event", item),
-                        ),
-                    ],
-                ] as [string, CategoryInfoType[]][]
-            ).map(
-                ([relationName, tags]) =>
-                    Array.isArray(tags) &&
-                    tags.length > 0 && (
-                        <dl class="relation">
-                            {relationName && <dt>相关{relationName}</dt>}
-                            <dd class="tags">
-                                {tags?.map(
-                                    ({ prefix, name, suffix, route }) => (
-                                        <TagButton href={route} prefix={prefix}>
-                                            {name}
-                                            {suffix ? ` (${suffix})` : ""}
-                                        </TagButton>
-                                    ),
-                                )}
-                            </dd>
-                        </dl>
-                    ),
-            )}
+            <Relations
+                aircraftFamilies={article.aircraft_families}
+                aircraftOnboardDevices={article.aircraft_onboard_devices}
+                aerodromes={article.aerodromes}
+                developers={article.developers}
+                games={article.games}
+                gameUpdates={article.game_updates}
+                events={article.events}
+            />
         </section>
 
         {Array.isArray(relatedChallenges) && relatedChallenges.length > 0 && (

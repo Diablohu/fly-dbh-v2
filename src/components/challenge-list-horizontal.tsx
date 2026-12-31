@@ -9,7 +9,7 @@ import ListContainerHorizontal, {
 
 // ============================================================================
 
-const VideoListHorizontal: FC<
+const ChallengeListHorizontal: FC<
     {
         challenges: ChallengeListItemType[];
         showMore?: boolean;
@@ -38,4 +38,4 @@ const VideoListHorizontal: FC<
     );
 };
 
-export default memo(VideoListHorizontal);
+export default memo(ChallengeListHorizontal);

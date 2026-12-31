@@ -1,0 +1,21 @@
+---
+import dayjs from "@/utils/dayjs";
+
+import { type VideoItemType } from "@/types";
+
+type Props = {
+    updates: VideoItemType["updates"];
+};
+---
+
+{Array.isArray(Astro.props.updates) &&
+    Astro.props.updates.map(({ date, content }) => (
+        <>
+            <p>
+                📢UPDATE {dayjs(date).format("YYYY / MM / DD")}
+                📢
+            </p>
+            <p>{content}</p>
+            <hr />
+        </>
+    ))}

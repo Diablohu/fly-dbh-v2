@@ -1,6 +1,6 @@
 ---
 import { actions } from "astro:actions";
-import { type VideoListPageTypesType } from "@/types";
+import { type VideoArticleListPageTypesType } from "@/types";
 import getVideoListPageLink from "@/utils/get-video-list-page-link";
 import { level2Tags, allLevel2Tags } from "@/global";
 
@@ -32,14 +32,14 @@ import Explore from "./explore";
 import SidebarItem from "@/layouts/_components/main-block-with-sidebar/sidebar-item.astro";
 
 type Props = {
-    type?: VideoListPageTypesType;
+    type?: VideoArticleListPageTypesType;
     slug?: string;
     isIndex: boolean;
 };
 
 const { data: sidebarInfos, error: sidebarInfosError } = await Astro.callAction(
-    actions.videoListPage.fetchTags,
-    {}
+    actions.videoArticleListPage.fetchTags,
+    {},
 );
 if (sidebarInfosError) {
     console.trace(sidebarInfosError);
@@ -146,7 +146,7 @@ const items: Array<
     | {
           type: "explore";
           text: string;
-          explore: VideoListPageTypesType;
+          explore: VideoArticleListPageTypesType;
       }
 > = [
     {
@@ -212,30 +212,28 @@ const items: Array<
 ---
 
 <Fragment>
-    {
-        items.map((item) =>
-            item.type === "explore" ? (
-                <SidebarItem
-                    type="button"
-                    isActive={
-                        Astro.props.type === item.explore && !isCurrentMainTag
-                    }
-                    data-explore={item.explore}
+    {items.map((item) =>
+        item.type === "explore" ? (
+            <SidebarItem
+                type="button"
+                isActive={
+                    Astro.props.type === item.explore && !isCurrentMainTag
+                }
+                data-explore={item.explore}
+            >
+                <Explore
+                    client:idle
+                    type={item.explore}
+                    title={item.text}
+                    listType={Astro.props.type}
+                    listSlug={Astro.props.slug}
                 >
-                    <Explore
-                        client:idle
-                        type={item.explore}
-                        title={item.text}
-                        listType={Astro.props.type}
-                        listSlug={Astro.props.slug}
-                    >
-                        {item.text}
-                    </Explore>
-                    <ArrowRightSvg class="right-arrow" />
-                </SidebarItem>
-            ) : (
-                <SidebarItem {...item} />
-            )
-        )
-    }
+                    {item.text}
+                </Explore>
+                <ArrowRightSvg class="right-arrow" />
+            </SidebarItem>
+        ) : (
+            <SidebarItem {...item} />
+        ),
+    )}
 </Fragment>

@@ -1,12 +1,12 @@
 import {
     type VideoItemType,
-    type VideoTagType,
+    type VideoArticleTagType,
     type VideoOrArticleItemType,
 } from "@/types";
 import { level2Tags } from "@/global";
 import { EXTREME_AIRPORT } from "@/constants/video-tags";
 
-const getVideoItemTopTags = (
+const getVideoArticleItemTopTags = (
     post: Partial<Omit<VideoItemType, "_type">> & VideoOrArticleItemType,
     purpose:
         | "latest"
@@ -18,7 +18,7 @@ const getVideoItemTopTags = (
         | "world"
         | "chat"
         | "short",
-): VideoTagType[] | undefined => {
+): VideoArticleTagType[] | undefined => {
     switch (purpose) {
         case "latest":
             return post.tags?.[0]
@@ -148,4 +148,4 @@ const getVideoItemTopTags = (
     }
 };
 
-export default getVideoItemTopTags;
+export default getVideoArticleItemTopTags;
