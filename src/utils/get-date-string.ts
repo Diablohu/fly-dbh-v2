@@ -11,7 +11,7 @@ import dayjs from "./dayjs";
  * - 如果该时间和当前 **同一年**: `M 月 D 日`
  * - 其他: `YYYY 年 M 月`
  */
-const getDateString = (date: Date) => {
+const getDateString = (date: Date | dayjs.Dayjs) => {
     const now = new Date();
     const diff = now.valueOf() - date.valueOf();
 
@@ -25,11 +25,12 @@ const getDateString = (date: Date) => {
     if (diff <= 24 * 60 * 60_000)
         return Math.floor(diff / (60 * 60_000)) + " 小时前";
 
-    // 48 小时 / 2 天
-    if (diff <= 2 * 24 * 60 * 60_000) return "昨天";
-
     const d = dayjs(date);
-    if (now.getFullYear() === date.getFullYear()) return d.format("M 月 D 日");
+
+    // 自然日昨天
+    if (d.isYesterday()) return "昨天";
+
+    if (now.getFullYear() === d.year()) return d.format("M 月 D 日");
     return d.format("YYYY 年 M 月");
 };
 

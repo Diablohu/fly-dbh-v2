@@ -4,7 +4,7 @@ import { defineAction, ActionError } from "astro:actions";
 import { fetch } from "@/services/sanity";
 import {
     transformImagePath,
-    stringReplaceImagePath,
+    transformMarkdownBody,
 } from "@/services/sanity-helpers";
 import actionErrorHandler from "./_error-handler";
 import { E60000, E60001, E60002 } from "@/constants/error-codes";
@@ -512,7 +512,7 @@ const actions = {
                     cmsIdOrSlug
                 }")]${getGroqProjection("details", { bracket: true })} | order( max_allowed_aircraft_category asc, aerodrome.icao asc )`;
                 const res = (await fetch<ChallengeItemType>(queryString, {
-                    transform: (res, queryString) => {
+                    transform: async (res, queryString) => {
                         if (!res[0]) {
                             const err = new ActionError({
                                 message: E60000,
@@ -530,7 +530,7 @@ const actions = {
                                 res[0].aerodrome.photo,
                             );
                         if (res[0].briefing)
-                            res[0].briefing = stringReplaceImagePath(
+                            res[0].briefing = await transformMarkdownBody(
                                 res[0].briefing,
                             );
                         // 处理机场相关视频的图片路径

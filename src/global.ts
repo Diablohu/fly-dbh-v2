@@ -164,7 +164,7 @@ export const navLinks = [
         route: getVideoListPageLink(),
         name: "视频&文章",
         icon: "",
-        extraChecks: [/^\/watch\//],
+        extraChecks: [/^\/(watch|read)\//],
     },
     import.meta.env.DEV
         ? {

@@ -2,8 +2,11 @@ import { z } from "astro/zod";
 import { defineAction, ActionError } from "astro:actions";
 import type { SanityDocument } from "@sanity/client";
 import { fetch } from "@/services/sanity";
-import { resolveAssetPath } from "@/services/sanity-helpers";
-import { type VideoItemType } from "@/types";
+import {
+    resolveAssetPath,
+    transformMarkdownBody,
+} from "@/services/sanity-helpers";
+import { type ArticleItemType, type VideoItemType } from "@/types";
 import actionErrorHandler from "./_error-handler";
 import { E30000 } from "@/constants/error-codes";
 import { getGroqFilterBase as getChallengeGroqFilterBase } from "@/actions/challenge";
@@ -14,8 +17,10 @@ import { orderList } from "./challenge";
 
 // ============================================================================
 
-export function transformResponseArray<
-    T extends Pick<VideoItemType, "cover" | "updates">,
+export async function transformResponseArray<
+    T extends
+        | Pick<VideoItemType, "cover" | "updates" | "description">
+        | Pick<ArticleItemType, "cover" | "updates" | "summary" | "body">,
 >(
     res: SanityDocument<T>[],
     queryString: string,
@@ -33,13 +38,23 @@ export function transformResponseArray<
         };
         throw err;
     }
-    res[0].cover = resolveAssetPath(res[0].cover);
+    for (const item of res) {
+        item.cover = resolveAssetPath(item.cover);
 
-    // 排序 `updates` 字段，按时间倒序排列，最新条目在前
-    if (Array.isArray(res[0].updates)) {
-        res[0].updates = res[0].updates.sort((a, b) => {
-            return new Date(b.date).getTime() - new Date(a.date).getTime();
-        });
+        // 处理 Markdown 字段
+        if ("description" in item && typeof item.description === "string")
+            item.description = await transformMarkdownBody(item.description);
+        if ("summary" in item && typeof item.summary === "string")
+            item.summary = await transformMarkdownBody(item.summary);
+        if ("body" in item && typeof item.body === "string")
+            item.body = await transformMarkdownBody(item.body);
+
+        // 排序 `updates` 字段，按时间倒序排列，最新条目在前
+        if (Array.isArray(item.updates)) {
+            item.updates = item.updates.sort((a, b) => {
+                return new Date(b.date).getTime() - new Date(a.date).getTime();
+            });
+        }
     }
     return res;
 }
@@ -143,8 +158,8 @@ const actions = {
                 )}${fetchProjections}`;
                 const res = (
                     await fetch<VideoItemType>(queryString, {
-                        transform: (res, queryString) =>
-                            transformResponseArray<VideoItemType>(
+                        transform: async (res, queryString) =>
+                            await transformResponseArray<VideoItemType>(
                                 res,
                                 queryString,
                                 _cmsIdOrSlug,

@@ -8,9 +8,11 @@ import isRouteActive from "./is-route-active";
     [["/videos", "/admin"], false],
     [["/videos", "/"], false],
     [["/videos", "/videos/tag-world"], true],
-    [["/videos", "/videos/tag-world", [/^\/watch\//]], true],
-    [["/videos", "/watch/SLUG", [/^\/watch\//]], true],
-    [["/videos", "/watch", [/^\/watch\//]], false],
+    [["/videos", "/videos/tag-world", [/^\/(watch|read)\//]], true],
+    [["/videos", "/watch/SLUG", [/^\/(watch|read)\//]], true],
+    [["/videos", "/watch", [/^\/(watch|read)\//]], false],
+    [["/videos", "/read/SLUG", [/^\/(watch|read)\//]], true],
+    [["/videos", "/read", [/^\/(watch|read)\//]], false],
 ].forEach(([input, output]) => {
     test(`isRouteActive(${input}) => ${output}`, () => {
         expect(isRouteActive(...input)).toBe(output);
