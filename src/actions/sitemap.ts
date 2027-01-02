@@ -14,7 +14,7 @@ const actions = {
     /** 
      // #region 全列表：视频 & 文章
      */
-    fetchVideos: defineAction({
+    fetchVideosArticles: defineAction({
         handler: async (_, context) => {
             try {
                 const queryString = `\
