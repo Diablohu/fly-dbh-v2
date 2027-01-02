@@ -46,6 +46,8 @@ export default defineConfig({
                         "api",
                         "homepage",
                         "videos",
+                        "watch",
+                        "read",
                         "challenges",
                         "tours",
                         "live", // TODO: unlock
@@ -53,7 +55,7 @@ export default defineConfig({
                     ].join("|")})($|/)).)*$`,
                 ).test(page),
             customSitemaps: [
-                `${site}/sitemap-videos.xml`,
+                `${site}/sitemap-videos-articles.xml`,
                 `${site}/sitemap-challenges.xml`,
             ],
         }),

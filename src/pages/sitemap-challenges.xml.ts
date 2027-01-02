@@ -8,21 +8,23 @@ import { aircraftTypeString, getChallengeCatalogPageLink } from "@/global";
 export const GET: APIRoute = async ({ site, callAction }) => {
     return generateResponse([
         {
-            loc: site + getChallengePageLink().slice(1),
+            loc: new URL(getChallengePageLink(), site).href,
         },
 
         ...Object.keys(aircraftTypeString).map((t) => ({
-            loc:
-                site +
+            loc: new URL(
                 getChallengeCatalogPageLink(
                     t as keyof typeof aircraftTypeString,
-                ).slice(1),
+                ),
+                site,
+            ).href,
         })),
 
         ...((
             await callAction(actions.sitemap.fetchChallenges, undefined)
         ).data?.map((item) => ({
-            loc: site + getChallengePageLink(item.slug || item._id).slice(1),
+            loc: new URL(getChallengePageLink(item.slug || item._id), site)
+                .href,
             lastmod: dayjs
                 .max(dayjs(item._updatedAt), dayjs(item.aerodrome._updatedAt))
                 .format("YYYY-MM-DD"),
